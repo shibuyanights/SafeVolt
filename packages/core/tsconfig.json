@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM" lib and no ambient @types: window, document, process, setTimeout do not exist here.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,5 @@
+{
+  // Tests may use Vitest (which brings Node types); the core sources stay checked in isolation.
+  "extends": "../../../tsconfig.base.json",
+  "include": [".", "../src"]
+}

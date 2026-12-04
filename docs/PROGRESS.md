@@ -4,14 +4,14 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** Planung abgeschlossen, Implementierung nicht begonnen.
-**Nächster Schritt:** Offene Entscheidungen unten klären → WP-00 und WP-01 starten.
+**Phase:** M0 Fundament – WP-00 umgesetzt, WP-01 offen.
+**Nächster Schritt:** Repo auf GitHub pushen (privat, D6) und ersten CI-Lauf abwarten → WP-00 endgültig abhaken. Parallel WP-01 anstossen (D1, D2). Danach WP-02 ‖ WP-03 ‖ WP-06.
 
 ## Meilensteine
 
 | # | Meilenstein | Status |
 |---|---|---|
-| M0 | Fundament | offen |
+| M0 | Fundament | in Arbeit (WP-00 lokal fertig, WP-01 offen) |
 | M1 | Walking Skeleton | offen |
 | M2 | Mission 01 spielbar | offen |
 | M3 | Playtest 1 – Go/No-Go | offen |
@@ -24,7 +24,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 | WP | Titel | Status | Abgeschlossen |
 |---|---|---|---|
-| 00 | Repo, Tooling, CI | offen | |
+| 00 | Repo, Tooling, CI | fertig, CI-Lauf ausstehend | 2026-12-04 |
 | 01 | Fachvalidierung und Rechteklärung | offen | |
 | 02 | Core: State, Commands, Events, Save | offen | |
 | 03 | Welt und Rendering | offen | |
@@ -66,3 +66,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | Datum | Eintrag |
 |---|---|
 | 2026-12-04 | Lehrmittel (Kapitel 1, 16 Seiten) und Projektauftrag analysiert. Planungsdokumente, 9 ADRs und 19 Arbeitspakete erstellt. |
+| 2026-12-04 | **WP-00** umgesetzt: pnpm-Workspace (`apps/game`, `apps/dashboard`, `packages/core`, `packages/schema`, `content/`, `assets/`, `tools/`), TS strict, ESLint mit Typinfo + Prettier, Vite + Phaser 4.2 + React 19-Overlay, Vitest, Playwright-Smoke, GitHub-Actions-Workflow. Lokal grün: lint, typecheck, test (12), build, e2e. Entscheide in ADR-0010. |
+| 2026-12-04 | Abweichungen WP-00: (1) TypeScript 6.0 statt 7, weil `typescript-eslint` nur `< 6.1` unterstützt. (2) Core-Grenze zusätzlich über `tsconfig` (ohne DOM-Lib) und ESLint-Sperre für `Math.random`, `Date.now`, `new Date()`, `node:*` (auf Wunsch schon jetzt statt in WP-02). (3) `phaser` liefert KI-Agenten-Skills mit; pnpm-Installation dafür abgelehnt (`pnpm-workspace.yaml`). (4) CI-Lauf noch nicht nachgewiesen – kein Git-Remote. (5) Lokale Umgebung: Node 26 und pnpm 12 via Homebrew. |

@@ -13,3 +13,4 @@ Format: Kontext – Entscheid – Konsequenzen – Alternativen. Status: `vorges
 | [0007](0007-pseudonymous-login.md) | Pseudonymer Zugang über Klassencode | vorgeschlagen |
 | [0008](0008-art-16px-plus-closeups.md) | 16-px-Welt plus hochaufgelöste Nahansichten | vorgeschlagen |
 | [0009](0009-own-dialogue-format.md) | Eigenes minimales Dialogformat | vorgeschlagen |
+| [0010](0010-tooling-monorepo-ci.md) | Monorepo-Tooling und CI | vorgeschlagen |

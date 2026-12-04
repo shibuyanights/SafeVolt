@@ -1,0 +1,10 @@
+# Planning documents are hand-formatted; do not reflow them.
+docs/
+CLAUDE.md
+README.md
+reference/
+pnpm-lock.yaml
+**/dist/
+**/playwright-report/
+**/test-results/
+coverage/

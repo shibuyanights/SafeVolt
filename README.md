@@ -4,7 +4,22 @@ Browserbasiertes Serious Game zur Arbeitssicherheit in der beruflichen Grundbild
 
 Kein Quiz mit Spielgrafik: Bewertet wird, was man in der Spielwelt **tut**.
 
-**Status:** Planungsphase. Noch kein Code. Siehe [`docs/PROGRESS.md`](docs/PROGRESS.md).
+**Status:** Meilenstein M0 – Monorepo und Tooling stehen, noch keine Spiellogik. Siehe [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
+## Entwicklung
+
+Voraussetzung: Node 26 (`.nvmrc`), pnpm (Version in `package.json` → `packageManager`).
+
+```
+pnpm install
+pnpm dev          # Spiel lokal (http://localhost:5173)
+pnpm lint         # ESLint + Prettier
+pnpm typecheck
+pnpm test         # Vitest
+pnpm build        # statischer Build nach apps/game/dist
+pnpm preview      # Build lokal ausliefern
+pnpm e2e          # Playwright-Smoke (einmalig: pnpm --filter @safevolt/game exec playwright install chromium)
+```
 
 ## Dokumentation
 
