@@ -1,8 +1,29 @@
-import type { GameStore } from '@safevolt/core';
+import {
+  CoreEvent,
+  defineCommand,
+  isReservedFactKey,
+  isScalar,
+  readFact,
+  reject,
+  type CommandRegistry,
+  type GameStore,
+  type Scalar,
+} from '@safevolt/core';
+
+/** What the world view reports for tests and debugging. */
+export interface WorldProbe {
+  readonly room: string | null;
+  readonly player: { readonly x: number; readonly y: number; readonly facing: string };
+  readonly entities: Readonly<Record<string, { state: string; frame: number; visible: boolean }>>;
+  readonly fps: number;
+  readonly zoom: number;
+  readonly transitioning: boolean;
+}
 
 export interface DebugHandle {
   readonly dispatch: GameStore['dispatch'];
   readonly getState: GameStore['getSnapshot'];
+  readonly world?: () => WorldProbe;
 }
 
 declare global {
@@ -24,13 +45,40 @@ export function isDebugEnabled({ flag, dev, search }: DebugSwitches): boolean {
   return dev || new URLSearchParams(search).has('debug');
 }
 
-/** Exposes `window.safevolt` for tests and debugging. Sends commands like any view. */
-export function installDebugHandle(store: GameStore): void {
-  const enabled = isDebugEnabled({
+export function debugEnabledHere(): boolean {
+  return isDebugEnabled({
     flag: import.meta.env.VITE_ENABLE_DEBUG,
     dev: import.meta.env.DEV,
     search: window.location.search,
   });
-  if (!enabled) return;
-  window.safevolt = { dispatch: store.dispatch, getState: store.getSnapshot };
+}
+
+/**
+ * Debug-only commands (ADR-0012). Registered only when debug is enabled; never game logic.
+ * Their events carry `data.debug = true`, so attempts with debug interventions can be
+ * excluded from assessment and analytics.
+ */
+export const debugCommands: CommandRegistry = {
+  'debug.set_fact': defineCommand<{ key: string; value: Scalar }>({
+    validate(state, { key, value }) {
+      if (typeof key !== 'string' || key === '' || !isScalar(value))
+        return reject('invalid_command');
+      if (isReservedFactKey(key)) return reject('reserved_fact');
+      if (readFact(state, key) === value) return reject('no_change');
+      return { key, value };
+    },
+    execute(tx, { key, value }) {
+      const from = readFact(tx.state, key) ?? null;
+      tx.emit(CoreEvent.factChanged, { key, from, to: value, debug: true });
+    },
+  }),
+};
+
+/** Exposes `window.safevolt`. Call only when `debugEnabledHere()`. */
+export function installDebugHandle(store: GameStore, world?: () => WorldProbe): void {
+  window.safevolt = {
+    dispatch: store.dispatch,
+    getState: store.getSnapshot,
+    ...(world ? { world } : {}),
+  };
 }

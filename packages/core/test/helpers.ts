@@ -10,7 +10,10 @@ import {
   type Tx,
 } from '../src';
 
-export const content: Content = { version: 'test-1', rooms: ['room.a', 'room.b', 'room.c'] };
+export const content: Content = {
+  version: 'test-1',
+  rooms: [{ id: 'room.start', start: true }, { id: 'room.a' }, { id: 'room.b' }, { id: 'room.c' }],
+};
 
 export const SESSION_ID = '0b6c3f6e-1d2a-4c55-9e1f-5a7b8c9d0e1f';
 export const ATTEMPT_A = '1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b';

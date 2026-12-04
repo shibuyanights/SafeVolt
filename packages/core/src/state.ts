@@ -1,8 +1,8 @@
 import type { GameEvent } from './events';
-import { isSeed, isUuid, lookup, type Content, type Scalar } from './types';
+import { ContentError, isSeed, isUuid, lookup, type Content, type Scalar } from './types';
 
 /** Bump when the shape of `GameState` changes incompatibly. Old saves are then discarded. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export type InputMode = 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu';
 export type DayPhase = 'morning' | 'noon' | 'evening';
@@ -38,7 +38,7 @@ export interface GameState {
   readonly rng: { readonly seed: number; readonly cursor: number };
   /** `tick` counts accepted commands; no wall-clock time in the core. */
   readonly clock: { readonly tick: number; readonly dayPhase: DayPhase };
-  readonly player: { readonly room: string | null; readonly inputMode: InputMode };
+  readonly player: { readonly room: string; readonly inputMode: InputMode };
   /** Flat fact store: `"entity.property" -> value`. */
   readonly facts: Readonly<Record<string, Scalar>>;
   readonly findings: readonly Finding[];
@@ -63,13 +63,23 @@ export function createInitialState({ seed, sessionId, content }: InitialStateOpt
     meta: { saveVersion: SAVE_VERSION, contentVersion: content.version, sessionId },
     rng: { seed, cursor: 0 },
     clock: { tick: 0, dayPhase: 'morning' },
-    player: { room: null, inputMode: 'world' },
+    player: { room: startRoomOf(content), inputMode: 'world' },
     facts: {},
     findings: [],
     attempt: null,
     attemptCounts: {},
     log: { attemptId: null, events: [] },
   };
+}
+
+/** The room a new game begins in: the one room marked `start` in the content. */
+export function startRoomOf(content: Content): string {
+  const starts = content.rooms.filter((room) => room.start === true);
+  const [start] = starts;
+  if (starts.length !== 1 || start === undefined) {
+    throw new ContentError(`Content needs exactly one start room, found ${starts.length}`);
+  }
+  return start.id;
 }
 
 /** ID of the persistent log an event belongs to: its attempt, or the session. */

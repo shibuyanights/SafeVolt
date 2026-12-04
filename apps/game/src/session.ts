@@ -1,4 +1,5 @@
 import {
+  type Engine,
   createGameStore,
   createInitialState,
   logIdOf,
@@ -19,6 +20,8 @@ export interface SessionOptions {
   /** UUID for a new session (ADR-0011). */
   readonly newId: () => string;
   readonly slot?: string;
+  /** Defaults to the core engine; the app may add debug commands only (ADR-0012). */
+  readonly engine?: Engine;
   readonly onError?: (error: unknown) => void;
 }
 
@@ -38,6 +41,7 @@ export async function openSession({
   newSeed,
   newId,
   slot = 'main',
+  engine,
   onError = (error) => console.error('Persisting the game failed', error),
 }: SessionOptions): Promise<Session> {
   const saved = await adapter.loadSnapshot(slot);
@@ -52,7 +56,7 @@ export async function openSession({
   // The snapshot is written before the events, so its current log may be ahead of the archive.
   await adapter.appendEvents(logIdOf(state, state.log.attemptId), state.log.events);
 
-  const store = createGameStore({ state, content });
+  const store = createGameStore({ state, content, ...(engine ? { engine } : {}) });
   /** Events not yet in the archive, oldest first. Survives failed writes and is retried. */
   const backlog: GameEvent[] = [];
   let pending = Promise.resolve();

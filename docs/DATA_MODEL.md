@@ -111,7 +111,7 @@ interface GameState {
   meta: { saveVersion: number; contentVersion: string; sessionId: string; learnerId?: string };  // sessionId: UUID aus der View (ADR-0011)
   rng:  { seed: number; cursor: number };
   clock: { tick: number; dayPhase: 'morning' | 'noon' | 'evening' };  // tick = Anzahl Commands, keine Echtzeit
-  player: { room: string | null; inputMode: 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu' };
+  player: { room: string; inputMode: 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu' };  // neues Spiel: Startraum aus dem Content
   facts: Record<string, Scalar>;                 // "workshop.s3.state": "blocking"
   inventory: { case: ItemInstanceId[]; worn: Partial<Record<PpeSlot, ItemInstanceId>> };
   items: Record<ItemInstanceId, { type: string; variant: string; inspected: string[]; tagged?: 'defect'; location: string }>;

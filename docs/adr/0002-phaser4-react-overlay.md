@@ -27,3 +27,17 @@ Vorgeschlagen sind Phaser und React. Offen ist, welche Phaser-Version und wo Rea
 - **Phaser 3:** grösseres Ökosystem, aber neue Projekte auf die abgelöste Hauptversion zu setzen, ist ohne konkreten Grund falsch.
 - **Godot (Web-Export):** stärkere Editor-Werkzeuge, aber kein geteilter TS-Core, grössere Bundles, eigener Stack neben React/FastAPI.
 - **Kein Framework (Canvas pur) / PixiJS / Kaplay:** mehr Eigenbau bei Tilemaps und Kollision ohne Gegenwert.
+
+## Verifikation Phaser 4 (WP-03, 2026-12-04)
+
+Geprüft mit Phaser 4.2.1, Chromium (Playwright, WebGL). **Ergebnis: Phaser 4 bestätigt, kein Rückfall auf v3.**
+
+| Bereich | Befund |
+|---|---|
+| Tilemap | Tiled-JSON (1.10) mit eingebettetem Tileset lädt über `load.tilemapTiledJSON` aus importierten Daten. `createLayer` liefert in v4 `TilemapLayer \| TilemapGPULayer`; für Kollision wird der CPU-Layer per `instanceof` sichergestellt. |
+| Kollision | Arcade gegen Kachel-Layer (`setCollisionByExclusion([-1])`) zuverlässig; Fuss-Hitbox 10 × 6 px. Gegen Hängenbleiben an Türkanten eine eigene Ecken-Hilfe (bis 6 px seitliches Einschieben), per E2E-Test und Gegenprobe belegt. |
+| Skalierung | `Scale.NONE` + Zoom zur Laufzeit (`setZoom`, `resize`) funktioniert. Zoom wird in Geräte-Pixeln ganzzahlig gewählt (auch bei 125 % OS-Skalierung pixelgenau); `pixelArt: true` setzt `image-rendering: pixelated`. **v4-Unterschied:** `roundPixels` ist standardmässig aus und wird explizit gesetzt. |
+| Kamera | `startFollow`, `fadeOut/fadeIn` und Events unverändert. Kamera-Bounds zentrieren eine Map, die kleiner als der Ausschnitt ist, nicht (wie v3) – Bounds werden symmetrisch erweitert. |
+| Overlay | DOM-Overlay wird auf dasselbe Rechteck wie der Canvas gelegt (`--pixel-scale` als CSS-Variable); bei Fenstergrössenwechsel nachgeführt. |
+| Tageszeit | Rechteck mit `BlendModes.MULTIPLY` über der Kamera. Die neuen Kamera-Filter (`camera.filters`) wären eine Alternative, sind für einen Farbton aber nicht nötig. |
+| Leistung | Headless (Software-WebGL) 57–60 fps. Messung auf dem Referenzgerät steht aus. |

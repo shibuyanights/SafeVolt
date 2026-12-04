@@ -49,7 +49,7 @@ export function defineCommand<C>(definition: CommandDefinition<C>): CommandHandl
 const enterRoom = defineCommand<{ room: string }>({
   validate(state, { room }, content) {
     if (typeof room !== 'string') return reject('invalid_command');
-    if (!content.rooms.includes(room)) return reject('unknown_room');
+    if (!content.rooms.some((entry) => entry.id === room)) return reject('unknown_room');
     if (state.player.room === room) return reject('already_in_room');
     return { room };
   },

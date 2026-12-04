@@ -4,7 +4,10 @@ import { LocalStorageAdapter } from './persistence/LocalStorageAdapter';
 import { MemoryStorage } from './persistence/memoryStorage.test-helper';
 import { openSession } from './session';
 
-const content: Content = { version: 'test-1', rooms: ['room.a', 'room.b'] };
+const content: Content = {
+  version: 'test-1',
+  rooms: [{ id: 'room.start', start: true }, { id: 'room.a' }, { id: 'room.b' }],
+};
 const SESSION = '0b6c3f6e-1d2a-4c55-9e1f-5a7b8c9d0e1f';
 const ATTEMPT_A = '1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b';
 const ATTEMPT_B = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';

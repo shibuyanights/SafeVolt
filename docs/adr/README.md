@@ -15,3 +15,4 @@ Format: Kontext – Entscheid – Konsequenzen – Alternativen. Status: `vorges
 | [0009](0009-own-dialogue-format.md) | Eigenes minimales Dialogformat | vorgeschlagen |
 | [0010](0010-tooling-monorepo-ci.md) | Monorepo-Tooling und CI | vorgeschlagen |
 | [0011](0011-event-sourced-core-state.md) | Zustand ändert sich nur durch Events | vorgeschlagen |
+| [0012](0012-debug-access.md) | Debug-Zugang und Debug-Commands | vorgeschlagen |

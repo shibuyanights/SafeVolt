@@ -241,7 +241,9 @@ describe('check', () => {
     const checks: CheckRegistry = {
       'test.room_is': (args, ctx) => ctx.state.player.room === args['room'],
     };
-    expect(holds({ check: 'test.room_is', args: { room: null } }, state, checks)).toBe(true);
+    expect(holds({ check: 'test.room_is', args: { room: 'room.start' } }, state, checks)).toBe(
+      true,
+    );
   });
 
   it('throws for unknown checks instead of silently failing', () => {

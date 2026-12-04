@@ -11,10 +11,13 @@ body {
   inset: 0;
 }
 
-/* DOM overlay above the canvas. Transparent to input except where a component opts in. */
+/*
+ * DOM overlay above the canvas. Position and size are set from script to match the canvas
+ * exactly (see fitToWindow); --pixel-scale is CSS pixels per game pixel.
+ * Transparent to input except where a component opts in.
+ */
 #overlay {
   position: absolute;
-  inset: 0;
   pointer-events: none;
 }
 

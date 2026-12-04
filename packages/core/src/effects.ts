@@ -1,7 +1,7 @@
 import { CoreEvent, isCoreEventType } from './events';
 import { FINDING_PREFIX, isReservedFactKey, readFact } from './state';
 import type { Tx } from './tx';
-import { ContentError, lookup, type EventData, type Scalar } from './types';
+import { ContentError, isScalar, lookup, type EventData, type Scalar } from './types';
 
 /** Effect DSL (QUEST_ENGINE.md §3). Each effect object has exactly one verb key. */
 export type Effect =
@@ -68,15 +68,6 @@ function requireString(effect: EffectSpec, key: string): string {
     throw new ContentError(`Effect "${key}" needs a non-empty string`);
   }
   return value;
-}
-
-function isScalar(value: unknown): value is Scalar {
-  return (
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'boolean' ||
-    (typeof value === 'number' && Number.isFinite(value))
-  );
 }
 
 function isEventData(value: unknown): value is EventData {

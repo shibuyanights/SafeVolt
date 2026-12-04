@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createEngine, createInitialState, step, type GameState, type RawCommand } from '../src';
+import {
+  ContentError,
+  createEngine,
+  createInitialState,
+  step,
+  type GameState,
+  type RawCommand,
+} from '../src';
 import {
   ATTEMPT_A,
   ATTEMPT_B,
@@ -34,7 +41,7 @@ describe('enter_room', () => {
         seq: 0,
         tick: 1,
         type: 'player.room_entered',
-        data: { room: 'room.a', from: null },
+        data: { room: 'room.a', from: 'room.start' },
       },
     ]);
     expectEvidenced(before, result);
@@ -220,9 +227,27 @@ describe('createInitialState', () => {
 
   it('records the content version', () => {
     expect(initialState().meta).toEqual({
-      saveVersion: 1,
+      saveVersion: 2,
       contentVersion: 'test-1',
       sessionId: SESSION_ID,
     });
+  });
+
+  it('places a new game in the content start room', () => {
+    expect(initialState().player.room).toBe('room.start');
+  });
+
+  it.each([
+    [[{ id: 'room.a' }]],
+    [
+      [
+        { id: 'room.a', start: true },
+        { id: 'room.b', start: true },
+      ],
+    ],
+  ])('needs exactly one start room: %j', (rooms) => {
+    expect(() =>
+      createInitialState({ seed: 1, sessionId: SESSION_ID, content: { version: 'v', rooms } }),
+    ).toThrow(ContentError);
   });
 });

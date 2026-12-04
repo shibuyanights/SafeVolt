@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -15,6 +16,7 @@ export default defineConfig({
         test: {
           name: 'game',
           root: './apps/game',
+          alias: { '@assets': fileURLToPath(new URL('./assets', import.meta.url)) },
           include: ['src/**/*.test.ts'],
           environment: 'node',
         },

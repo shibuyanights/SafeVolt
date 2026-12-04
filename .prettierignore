@@ -3,6 +3,8 @@ docs/
 CLAUDE.md
 README.md
 reference/
+# Tiled owns the map format.
+assets/maps/
 pnpm-lock.yaml
 **/dist/
 **/playwright-report/

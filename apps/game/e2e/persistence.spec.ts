@@ -5,10 +5,11 @@ import { expect, test } from '@playwright/test';
 test('reload restores the game state (WP-02)', async ({ page }) => {
   await page.goto('/?debug');
   await expect(page.getByTestId('debug-tick')).toHaveText('0');
+  await expect(page.getByTestId('debug-room')).toHaveText('room.office');
 
-  await page.evaluate("window.safevolt.dispatch({ type: 'enter_room', room: 'room.dev_b' })");
+  await page.evaluate("window.safevolt.dispatch({ type: 'enter_room', room: 'room.corridor' })");
   await expect(page.getByTestId('debug-tick')).toHaveText('1');
-  await expect(page.getByTestId('debug-room')).toHaveText('room.dev_b');
+  await expect(page.getByTestId('debug-room')).toHaveText('room.corridor');
   const sessionId = await page.evaluate<string>('window.safevolt.getState().meta.sessionId');
   await expect
     .poll(() =>
@@ -21,7 +22,8 @@ test('reload restores the game state (WP-02)', async ({ page }) => {
   await page.reload();
 
   await expect(page.getByTestId('debug-tick')).toHaveText('1');
-  await expect(page.getByTestId('debug-room')).toHaveText('room.dev_b');
+  await expect(page.getByTestId('debug-room')).toHaveText('room.corridor');
+  await page.waitForFunction("window.safevolt.world().room === 'room.corridor'");
   expect(await page.evaluate<string>('window.safevolt.getState().meta.sessionId')).toBe(sessionId);
 });
 

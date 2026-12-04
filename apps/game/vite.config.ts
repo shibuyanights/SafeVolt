@@ -1,10 +1,14 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
   // Relative asset paths: the static build runs from any sub-path (e.g. a school server).
   base: './',
   plugins: [react()],
+  resolve: {
+    alias: { '@assets': fileURLToPath(new URL('../../assets', import.meta.url)) },
+  },
   server: {
     port: 5173,
     strictPort: true,

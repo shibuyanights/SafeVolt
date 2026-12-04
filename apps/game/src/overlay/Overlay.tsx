@@ -12,7 +12,7 @@ export function Overlay({ store }: { readonly store: GameStore }) {
   return (
     <div className="overlay-dev-marker" data-testid="overlay-root" aria-hidden="true">
       tick <span data-testid="debug-tick">{tick}</span> ·{' '}
-      <span data-testid="debug-room">{room ?? '–'}</span>
+      <span data-testid="debug-room">{room}</span>
     </div>
   );
 }

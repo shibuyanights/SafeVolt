@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "test": "vitest run",
     "e2e": "pnpm --filter @safevolt/game e2e",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "art:placeholder": "node tools/placeholder-art/generate.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -19,12 +19,13 @@ Eine Figur bewegt sich durch zwei verbundene, in Tiled gebaute Räume, kollidier
 Interaktion, NPC-Bewegung/Pfadfindung (NPCs stehen im MVP an festen, pro Phase gesetzten Positionen), finale Grafik.
 
 ## Akzeptanzkriterien
-- [ ] Zwei Räume + Korridor begehbar, Türen funktionieren in beide Richtungen.
-- [ ] Kein Durchlaufen von Kollisionskacheln, kein Hängenbleiben an Ecken.
-- [ ] Pixel bleiben bei allen Fenstergrössen scharf; Overlay deckt sich mit dem Canvas.
+- [x] Zwei Räume + Korridor begehbar, Türen funktionieren in beide Richtungen. *(Büro, Korridor, Lager; E2E `apps/game/e2e/world.spec.ts`)*
+- [x] Kein Durchlaufen von Kollisionskacheln, kein Hängenbleiben an Ecken. *(E2E Wand- und Türkantentest; Gegenprobe ohne Ecken-Hilfe scheitert)*
+- [x] Pixel bleiben bei allen Fenstergrössen scharf; Overlay deckt sich mit dem Canvas. *(ganzzahliger Zoom in Geräte-Pixeln; E2E für 4 Fenstergrössen, Live-Resize und 125 % Skalierung)*
 - [ ] 60 fps auf dem Referenzgerät.
-- [ ] Ein Fakt im Core (`door.storage.locked = true`) verändert sichtbar ein Weltobjekt, ohne Scene-Code für diesen Fall.
-- [ ] Entscheid Phaser 4 bestätigt oder Rückfall dokumentiert.
+  *Offen: Referenzgerät wird vom Auftraggeber festgelegt (PROGRESS.md, T4). Headless (Software-WebGL) gemessen: 57–60 fps; Anzeige über `window.safevolt.world().fps`.*
+- [x] Ein Fakt im Core (`door.storage.locked = true`) verändert sichtbar ein Weltobjekt, ohne Scene-Code für diesen Fall. *(generische Regel `<ref>.<flag>` → Frame; E2E)*
+- [x] Entscheid Phaser 4 bestätigt oder Rückfall dokumentiert. *(ADR-0002, Abschnitt «Verifikation»)*
 
 ## Tests
 Playwright-Smoke: Taste halten → Position ändert sich; Raumwechsel löst `enter_room` aus. Map-Validator (Teil von WP-06) prüft Layer-Konvention.
