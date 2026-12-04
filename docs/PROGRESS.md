@@ -4,15 +4,15 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** M0 Fundament – WP-00 umgesetzt, WP-01 offen.
-**Nächster Schritt:** Repo auf GitHub pushen (privat, D6) und ersten CI-Lauf abwarten → WP-00 endgültig abhaken. Parallel WP-01 anstossen (D1, D2). Danach WP-02 ‖ WP-03 ‖ WP-06.
+**Phase:** M1 Walking Skeleton – WP-00 und WP-02 fertig, WP-01 offen.
+**Nächster Schritt:** WP-03 (Welt und Rendering) ‖ WP-06 (Content-Pipeline). Parallel WP-01 anstossen (D1, D2).
 
 ## Meilensteine
 
 | # | Meilenstein | Status |
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
-| M1 | Walking Skeleton | offen |
+| M1 | Walking Skeleton | in Arbeit (WP-02 fertig) |
 | M2 | Mission 01 spielbar | offen |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
@@ -26,7 +26,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 |---|---|---|---|
 | 00 | Repo, Tooling, CI | fertig | 2026-12-04 |
 | 01 | Fachvalidierung und Rechteklärung | offen | |
-| 02 | Core: State, Commands, Events, Save | offen | |
+| 02 | Core: State, Commands, Events, Save | fertig | 2026-12-04 |
 | 03 | Welt und Rendering | offen | |
 | 04 | Interaktion und Nahansicht | offen | |
 | 05 | Dialogue Engine | offen | |
@@ -57,6 +57,14 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | D7 | Hosting und Datenschutz: Schulserver? Wer ist verantwortlich? | vor M6 | Hosting an der Schule, Abstimmung mit Schulleitung |
 | D8 | Playtest-Zugang: welche Klasse, wann? | M2 | Termin für M3 früh fixieren |
 
+## Offene technische Punkte
+
+| # | Punkt | Bis |
+|---|---|---|
+| T1 | Debug-Zugang (`window.safevolt`, `?debug`) für den Pilot-Build abschalten: `VITE_ENABLE_DEBUG=false` setzen und prüfen. | M7 |
+| T2 | Grösse des Event-Archivs in localStorage beobachten (ca. 5 MB Grenze); ab M6 übernimmt die API. | M6 |
+| T3 | Spielstand beim Laden nur auf Hülle und Versionen geprüft; vollständige Zod-Validierung des States mit den Schemas aus WP-06. | WP-06 |
+
 ## Validierungsstatus Fachinhalte
 
 Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
@@ -68,3 +76,6 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-04 | Lehrmittel (Kapitel 1, 16 Seiten) und Projektauftrag analysiert. Planungsdokumente, 9 ADRs und 19 Arbeitspakete erstellt. |
 | 2026-12-04 | **WP-00** umgesetzt: pnpm-Workspace (`apps/game`, `apps/dashboard`, `packages/core`, `packages/schema`, `content/`, `assets/`, `tools/`), TS strict, ESLint mit Typinfo + Prettier, Vite + Phaser 4.2 + React 19-Overlay, Vitest, Playwright-Smoke, GitHub-Actions-Workflow. Lokal grün: lint, typecheck, test (12), build, e2e. Entscheide in ADR-0010. |
 | 2026-12-04 | Abweichungen WP-00: (1) TypeScript 6.0 statt 7, weil `typescript-eslint` nur `< 6.1` unterstützt. (2) Core-Grenze zusätzlich über `tsconfig` (ohne DOM-Lib) und ESLint-Sperre für `Math.random`, `Date.now`, `new Date()`, `node:*` (auf Wunsch schon jetzt statt in WP-02). (3) `phaser` liefert KI-Agenten-Skills mit; pnpm-Installation dafür abgelehnt (`pnpm-workspace.yaml`). (4) CI-Lauf noch nicht nachgewiesen – kein Git-Remote. (5) Lokale Umgebung: Node 26 und pnpm 12 via Homebrew. |
+| 2026-12-04 | WP-00: CI auf GitHub Actions grün, letztes Kriterium abgehakt. |
+| 2026-12-04 | **WP-02** umgesetzt: headless Core mit `step(state, command, content)`, Zustand nur über Events (ADR-0011), mulberry32-RNG mit Cursor, Bedingungs-DSL (`fact` eq/neq/gte/lte/in, `all/any/not`, `event`+`where`, `after/before`, `count`, `check`), Effekt-DSL (`set`, `add_finding`, `emit`) mit Registries, Snapshot/Restore mit `saveVersion`/`contentVersion`, Store (`subscribe/getSnapshot/dispatch`). App: `PersistenceAdapter` + `LocalStorageAdapter` (Snapshot und append-only Event-Archiv pro Log), `useGameState`, Debug-Zugang hinter `VITE_ENABLE_DEBUG`. 141 Unit-/Property-Tests, 3 E2E-Tests grün. |
+| 2026-12-04 | Entscheide und Abweichungen WP-02: (1) Event-Log des laufenden Versuchs liegt im State (`log`), Archiv aller Logs separat über `appendEvents` (Anpassung Auftraggeber). (2) Event-IDs deterministisch `<attemptId|sessionId>:<seq>` statt ULID; `sessionId`/`attemptId` sind UUIDs aus der View. (3) Neue State-Felder `meta.sessionId`, `attemptCounts`; `player.room` initial `null` – DATA_MODEL §2/§4 nachgeführt. (4) `command.rejected` wird geloggt, erhöht den Tick nicht. (5) `after/before` in strenger Lesart (erstes Referenz-Event). (6) Commands in WP-02 nur `enter_room` und `start_attempt`; übrige folgen mit ihren WPs. (7) Raumliste als Platzhalter `apps/game/src/devContent.ts` (`TODO(WP-06)`). (8) Beim Testen gefunden und behoben: ein einmal gescheiterter Schreibvorgang hätte das Event-Archiv bis zum Reload blockiert → Rückstau mit Nachholen. |

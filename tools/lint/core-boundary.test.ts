@@ -3,6 +3,7 @@
  * (ADR-0001, WP-00 acceptance criterion): lints probe snippets as if they were core sources.
  */
 import { ESLint } from 'eslint';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -43,6 +44,8 @@ describe('packages/core boundary (ESLint)', () => {
     ['export const x = Math.random();\n', 'no-restricted-properties'],
     ['export const x = Date.now();\n', 'no-restricted-properties'],
     ['export const x = new Date();\n', 'no-restricted-syntax'],
+    ["import { chunk } from 'lodash';\nexport const x = chunk;\n", 'no-restricted-imports'],
+    ["import { x } from '@safevolt/game';\nexport const y = x;\n", 'no-restricted-imports'],
   ])('rejects %j', async (code, rule) => {
     expect(await boundaryViolations(code, CORE_FILE)).toContain(rule);
   });
@@ -52,8 +55,35 @@ describe('packages/core boundary (ESLint)', () => {
     expect(await boundaryViolations(code, CORE_FILE)).toEqual([]);
   });
 
+  it('allows relative imports, zod and @safevolt/schema in core sources', async () => {
+    const code = [
+      "import { lookup } from './types';",
+      "import { z } from 'zod';",
+      "import * as schema from '@safevolt/schema';",
+      'export const x = [lookup, z, schema];',
+      '',
+    ].join('\n');
+    expect(await boundaryViolations(code, CORE_FILE)).toEqual([]);
+  });
+
+  it('allows test tooling in core tests', async () => {
+    const code =
+      "import fc from 'fast-check';\nimport { it } from 'vitest';\nexport const x = [fc, it];\n";
+    expect(await boundaryViolations(code, 'packages/core/test/rng.test.ts')).toEqual([]);
+  });
+
   it('does not restrict the game app', async () => {
     const code = "import Phaser from 'phaser';\nexport const x = Phaser.AUTO + Math.random();\n";
     expect(await boundaryViolations(code, GAME_FILE)).toEqual([]);
+  });
+});
+
+describe('packages/core dependencies (WP-02 criterion 1)', () => {
+  it('has no runtime dependencies besides zod and @safevolt/schema', () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../../packages/core/package.json', import.meta.url), 'utf8'),
+    ) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string> };
+    const runtime = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies });
+    expect(runtime.filter((name) => name !== 'zod' && name !== '@safevolt/schema')).toEqual([]);
   });
 });

@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+// page.evaluate takes expression strings: the e2e tsconfig has no DOM types.
+
+test('reload restores the game state (WP-02)', async ({ page }) => {
+  await page.goto('/?debug');
+  await expect(page.getByTestId('debug-tick')).toHaveText('0');
+
+  await page.evaluate("window.safevolt.dispatch({ type: 'enter_room', room: 'room.dev_b' })");
+  await expect(page.getByTestId('debug-tick')).toHaveText('1');
+  await expect(page.getByTestId('debug-room')).toHaveText('room.dev_b');
+  const sessionId = await page.evaluate<string>('window.safevolt.getState().meta.sessionId');
+  await expect
+    .poll(() =>
+      page.evaluate<number>(
+        `JSON.parse(localStorage.getItem('safevolt:events:${sessionId}') ?? '[]').length`,
+      ),
+    )
+    .toBe(1);
+
+  await page.reload();
+
+  await expect(page.getByTestId('debug-tick')).toHaveText('1');
+  await expect(page.getByTestId('debug-room')).toHaveText('room.dev_b');
+  expect(await page.evaluate<string>('window.safevolt.getState().meta.sessionId')).toBe(sessionId);
+});
+
+test('debug handle is absent without ?debug in the production build', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('overlay-root')).toBeVisible();
+  expect(await page.evaluate<string>('typeof window.safevolt')).toBe('undefined');
+});

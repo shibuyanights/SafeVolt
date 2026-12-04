@@ -14,3 +14,4 @@ Format: Kontext – Entscheid – Konsequenzen – Alternativen. Status: `vorges
 | [0008](0008-art-16px-plus-closeups.md) | 16-px-Welt plus hochaufgelöste Nahansichten | vorgeschlagen |
 | [0009](0009-own-dialogue-format.md) | Eigenes minimales Dialogformat | vorgeschlagen |
 | [0010](0010-tooling-monorepo-ci.md) | Monorepo-Tooling und CI | vorgeschlagen |
+| [0011](0011-event-sourced-core-state.md) | Zustand ändert sich nur durch Events | vorgeschlagen |

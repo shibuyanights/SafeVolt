@@ -8,6 +8,22 @@ const CORE_VIEW_MESSAGE =
   'packages/core is a headless, deterministic reducer: no Phaser, React, DOM or Node imports (ADR-0001).';
 const CORE_DETERMINISM_MESSAGE =
   'packages/core must be deterministic: use the seeded RNG / clock from the state (CLAUDE.md).';
+const CORE_DEPENDENCY_MESSAGE =
+  'packages/core/src may only import relative modules, zod and @safevolt/schema (WP-02).';
+
+const coreViewRestrictions = {
+  paths: [
+    { name: 'phaser', message: CORE_VIEW_MESSAGE },
+    { name: 'react', message: CORE_VIEW_MESSAGE },
+    { name: 'react-dom', message: CORE_VIEW_MESSAGE },
+  ],
+  patterns: [
+    {
+      group: ['phaser/*', 'react/*', 'react-dom/*', 'node:*'],
+      message: CORE_VIEW_MESSAGE,
+    },
+  ],
+};
 
 export default defineConfig(
   globalIgnores([
@@ -54,22 +70,7 @@ export default defineConfig(
   {
     files: ['packages/core/**/*.ts'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            { name: 'phaser', message: CORE_VIEW_MESSAGE },
-            { name: 'react', message: CORE_VIEW_MESSAGE },
-            { name: 'react-dom', message: CORE_VIEW_MESSAGE },
-          ],
-          patterns: [
-            {
-              group: ['phaser/*', 'react/*', 'react-dom/*', 'node:*'],
-              message: CORE_VIEW_MESSAGE,
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', coreViewRestrictions],
       'no-restricted-properties': [
         'error',
         { object: 'Math', property: 'random', message: CORE_DETERMINISM_MESSAGE },
@@ -80,6 +81,27 @@ export default defineConfig(
         {
           selector: "NewExpression[callee.name='Date'][arguments.length=0]",
           message: CORE_DETERMINISM_MESSAGE,
+        },
+      ],
+    },
+  },
+
+  // Core sources: no runtime dependency besides the standard library and Zod types (WP-02).
+  // Tests may use Vitest and fast-check.
+  {
+    files: ['packages/core/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: coreViewRestrictions.paths,
+          patterns: [
+            ...coreViewRestrictions.patterns,
+            {
+              regex: '^(?!\\.{1,2}/|zod$|@safevolt/schema$)',
+              message: CORE_DEPENDENCY_MESSAGE,
+            },
+          ],
         },
       ],
     },

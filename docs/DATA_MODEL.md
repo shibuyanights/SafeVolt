@@ -108,10 +108,10 @@ Mission, Dialog, Evidenzregel: siehe `QUEST_ENGINE.md` und `ASSESSMENT_ENGINE.md
 
 ```ts
 interface GameState {
-  meta: { saveVersion: number; contentVersion: string; learnerId?: string };
+  meta: { saveVersion: number; contentVersion: string; sessionId: string; learnerId?: string };  // sessionId: UUID aus der View (ADR-0011)
   rng:  { seed: number; cursor: number };
   clock: { tick: number; dayPhase: 'morning' | 'noon' | 'evening' };  // tick = Anzahl Commands, keine Echtzeit
-  player: { room: string; inputMode: 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu' };
+  player: { room: string | null; inputMode: 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu' };
   facts: Record<string, Scalar>;                 // "workshop.s3.state": "blocking"
   inventory: { case: ItemInstanceId[]; worn: Partial<Record<PpeSlot, ItemInstanceId>> };
   items: Record<ItemInstanceId, { type: string; variant: string; inspected: string[]; tagged?: 'defect'; location: string }>;
@@ -122,10 +122,14 @@ interface GameState {
   npcs: Record<string, { room: string; stance: string; trust: number }>;
   progression: { xp: number; careerLevel: number; achievements: string[]; operationalSafety: number };
   attempt: { id: string; missionId: string; number: number; startedTick: number } | null;
+  attemptCounts: Record<string, number>;        // gestartete Versuche pro Mission → attempt.number
+  log: { attemptId: string | null; events: GameEvent[] };  // Log des laufenden Versuchs (null = Session vor dem ersten Versuch)
 }
 ```
 
 Der Faktenspeicher ist bewusst flach (`"entity.property": value`). Bedingungen und Effekte adressieren Fakten über diese Schlüssel; strukturierte Teile (Inventar, Installationen) sind zusätzlich über benannte Checks erreichbar.
+
+Umgesetzt ab WP-02: `meta`, `rng`, `clock`, `player`, `facts`, `findings`, `attempt`, `attemptCounts`, `log`. Die übrigen Teile kommen mit ihren Arbeitspaketen. Der State ändert sich nur durch Events (ADR-0011). `player.*` und `finding.<id>` sind als Fakten lesbar, werden aber aus dem strukturierten State abgeleitet; `set` auf reservierte Präfixe ist ein Content-Fehler.
 
 ## 3. Commands
 
@@ -151,8 +155,8 @@ xAPI-ähnlich (Akteur implizit, Verb, Objekt, Kontext), aber eigenes Format:
 
 ```ts
 interface GameEvent {
-  id: string;               // ULID, clientseitig → idempotenter Upload
-  attemptId: string;
+  id: string;               // "<attemptId | sessionId>:<seq>", deterministisch → idempotenter Upload (ADR-0011)
+  attemptId: string | null; // null = Session-Log vor dem ersten Versuch
   seq: number;              // lückenlos pro Versuch
   tick: number;
   type: string;             // "item.inspected", "sim.element_operated", "sim.measured", "hazard.resolved", "work.started", "work.stopped", "dialogue.topic_chosen", "hint.requested", "violation.critical", "quest.stage_entered", "attempt.completed" …

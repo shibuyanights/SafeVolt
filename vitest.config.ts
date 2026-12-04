@@ -13,6 +13,14 @@ export default defineConfig({
       },
       {
         test: {
+          name: 'game',
+          root: './apps/game',
+          include: ['src/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
           name: 'tooling',
           include: ['tools/**/*.test.ts'],
           environment: 'node',

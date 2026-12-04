@@ -19,11 +19,11 @@ Der headless Core existiert als deterministischer Reducer mit Faktenspeicher, Ev
 Quest, Dialog, Inventar, Simulation (eigene Pakete, hängen sich in die Registries ein).
 
 ## Akzeptanzkriterien
-- [ ] Core hat keine Abhängigkeit ausser TypeScript-Standardbibliothek und Zod-Typen.
-- [ ] Gleicher Seed + gleiche Command-Folge ⇒ identischer State-Hash und identischer Event-Log.
-- [ ] Snapshot → Restore → weitere Commands ergibt denselben Zustand wie ohne Unterbruch.
-- [ ] Jede State-Änderung ist durch mindestens ein Event belegt (Test: State-Diff ohne Event schlägt fehl).
-- [ ] Reload im Browser stellt den Zustand wieder her.
+- [x] Core hat keine Abhängigkeit ausser TypeScript-Standardbibliothek und Zod-Typen. *(keine Laufzeit-Abhängigkeit; ESLint-Allowlist für `packages/core/src` + Manifest-Test in `tools/lint/core-boundary.test.ts`)*
+- [x] Gleicher Seed + gleiche Command-Folge ⇒ identischer State-Hash und identischer Event-Log. *(Property-Test, `packages/core/test/determinism.test.ts`)*
+- [x] Snapshot → Restore → weitere Commands ergibt denselben Zustand wie ohne Unterbruch. *(Property-Test mit zufälliger Unterbruchstelle)*
+- [x] Jede State-Änderung ist durch mindestens ein Event belegt (Test: State-Diff ohne Event schlägt fehl). *(State ändert sich nur über `applyEvent`, ADR-0011; Replay-Property-Test plus Negativtests; per Mutation gegengeprüft)*
+- [x] Reload im Browser stellt den Zustand wieder her. *(Playwright `apps/game/e2e/persistence.spec.ts`)*
 
 ## Tests
 Unit-Tests je DSL-Operator; Property-Test Determinismus; Snapshot-Roundtrip; Ablehnung ungültiger Commands.
