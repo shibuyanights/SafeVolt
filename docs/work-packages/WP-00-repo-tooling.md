@@ -18,8 +18,7 @@ Backend, Docker, Content-Schemas.
 
 ## Akzeptanzkriterien
 - [x] `pnpm install && pnpm dev` startet ohne Warnungen; Canvas und DOM-Overlay sichtbar.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` laufen lokal und in CI.
-  *Lokal erfüllt (2026-12-04). CI-Workflow liegt in `.github/workflows/ci.yml`, ist aber noch nie gelaufen: Das Repo hat noch keinen Remote. Abhaken nach dem ersten grünen Lauf.*
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` laufen lokal und in CI. *(CI grün auf GitHub Actions, bestätigt 2026-12-04)*
 - [x] Ein absichtlicher `import Phaser` in `packages/core` lässt den Lint scheitern. *(dauerhaft geprüft durch `tools/lint/core-boundary.test.ts`)*
 - [x] Build-Output ist ein statischer Ordner, per Doppelklick-Server (`pnpm preview`) lauffähig. *(`apps/game/dist`; Playwright-Smoke läuft gegen `pnpm preview`)*
 

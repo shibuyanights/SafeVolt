@@ -11,7 +11,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 | # | Meilenstein | Status |
 |---|---|---|
-| M0 | Fundament | in Arbeit (WP-00 lokal fertig, WP-01 offen) |
+| M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
 | M1 | Walking Skeleton | offen |
 | M2 | Mission 01 spielbar | offen |
 | M3 | Playtest 1 – Go/No-Go | offen |
@@ -24,7 +24,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 | WP | Titel | Status | Abgeschlossen |
 |---|---|---|---|
-| 00 | Repo, Tooling, CI | fertig, CI-Lauf ausstehend | 2026-12-04 |
+| 00 | Repo, Tooling, CI | fertig | 2026-12-04 |
 | 01 | Fachvalidierung und Rechteklärung | offen | |
 | 02 | Core: State, Commands, Events, Save | offen | |
 | 03 | Welt und Rendering | offen | |
