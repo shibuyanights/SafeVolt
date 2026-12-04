@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+Format: Kontext – Entscheid – Konsequenzen – Alternativen. Status: `vorgeschlagen` → `angenommen` → ggf. `ersetzt durch ADR-xxxx`. Neue ADRs fortlaufend nummerieren.
+
+| ADR | Titel | Status |
+|---|---|---|
+| [0001](0001-headless-core.md) | Headless Core als deterministischer Reducer | vorgeschlagen |
+| [0002](0002-phaser4-react-overlay.md) | Phaser 4 für die Welt, React/DOM für das UI | vorgeschlagen |
+| [0003](0003-client-first-backend-later.md) | Client-first; Backend erst nach dem Prototyp | vorgeschlagen |
+| [0004](0004-yaml-content-zod.md) | Content in YAML, validiert mit Zod, ausgeliefert als JSON | vorgeschlagen |
+| [0005](0005-switching-graph-simulation.md) | Elektrosimulation als Schaltnetz-Graph | vorgeschlagen |
+| [0006](0006-assessment-evidence-rules.md) | Assessment als Evidenzregeln über den Event-Log, nur im Client | vorgeschlagen |
+| [0007](0007-pseudonymous-login.md) | Pseudonymer Zugang über Klassencode | vorgeschlagen |
+| [0008](0008-art-16px-plus-closeups.md) | 16-px-Welt plus hochaufgelöste Nahansichten | vorgeschlagen |
+| [0009](0009-own-dialogue-format.md) | Eigenes minimales Dialogformat | vorgeschlagen |
