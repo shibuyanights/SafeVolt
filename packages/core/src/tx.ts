@@ -1,4 +1,4 @@
-import type { Condition } from './conditions';
+import type { Condition, EvaluationScope } from './conditions';
 import type { EffectSpec } from './effects';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
@@ -15,6 +15,6 @@ export interface Tx {
   emit(type: string, data?: EventData): GameEvent;
   /** Next value in [0, 1) from the seeded RNG; recorded as an `rng.drawn` event. */
   random(purpose: string): number;
-  evaluate(condition: Condition): boolean;
+  evaluate(condition: Condition, scope: EvaluationScope): boolean;
   applyEffects(effects: readonly EffectSpec[]): void;
 }

@@ -18,10 +18,11 @@ Inventar (WP-08), Anlagenansicht (WP-12).
 
 ## Akzeptanzkriterien
 - [ ] Ein neues untersuchbares Objekt entsteht nur durch YAML + Bild + Tiled-Objekt.
-- [ ] Die Nahansicht zeigt keine Liste der Prüfstellen und keinen Hinweis auf «richtig/falsch».
-- [ ] Zustand einer Prüfstelle ist erst nach Prüfung im State (`inspected`) und im Journal.
-- [ ] Vollständig mit Tastatur bedienbar.
-- [ ] Welt-Sprite verrät den Defektzustand nicht (gleicher Frame für `ok` und verdeckte Defekte).
+  *Nachweis: eigener Commit, der die Kabelrolle hinzufügt und nur `content/`, `assets/` ändert.*
+- [x] Die Nahansicht zeigt keine Liste der Prüfstellen und keinen Hinweis auf «richtig/falsch». *(freier Prüf-Cursor, keine Hotspot-Elemente im DOM, neutrale Zustandstexte, Antwort auch im Gutzustand; Abdeckungsregel ≥ 75 %; E2E prüft das DOM)*
+- [x] Zustand einer Prüfstelle ist erst nach Prüfung im State (`inspected`) und im Journal. *(Core-Test und E2E; Wahrheit und Wissen getrennt, ADR-0013)*
+- [x] Vollständig mit Tastatur bedienbar. *(E2E: Laufen, E, Menü, Prüf-Cursor, Journal ohne Maus; Maus zusätzlich möglich)*
+- [x] Welt-Sprite verrät den Defektzustand nicht (gleicher Frame für `ok` und verdeckte Defekte). *(strukturell: Darstellung nur im Kontext knowledge; Unit-Test über alle Typen × Varianten, E2E)*
 
 ## Tests
 Core: Inspect-Commands erzeugen erwartete Events/Findings; Verb-Verfügbarkeit nach Bedingungen. Playwright: Objekt öffnen, Stelle prüfen, Journal enthält Befund.

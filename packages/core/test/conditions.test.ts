@@ -8,7 +8,7 @@ const withFacts = (facts: Record<string, string | number | boolean | null>): Gam
   }).state;
 
 const holds = (condition: Condition, state: GameState, checks?: CheckRegistry): boolean =>
-  evaluate(condition, { state, content }, checks);
+  evaluate(condition, { state, content, scope: 'knowledge' }, checks);
 
 describe('fact', () => {
   const state = withFacts({
@@ -239,7 +239,10 @@ describe('check', () => {
 
   it('uses registered checks and passes args', () => {
     const checks: CheckRegistry = {
-      'test.room_is': (args, ctx) => ctx.state.player.room === args['room'],
+      'test.room_is': {
+        scope: 'knowledge',
+        run: (args, ctx) => ctx.state.player.room === args['room'],
+      },
     };
     expect(holds({ check: 'test.room_is', args: { room: 'room.start' } }, state, checks)).toBe(
       true,

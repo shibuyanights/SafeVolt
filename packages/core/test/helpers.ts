@@ -10,9 +10,43 @@ import {
   type Tx,
 } from '../src';
 
+/** Test object type: a crate with two check points and a hidden defect variant. */
 export const content: Content = {
   version: 'test-1',
   rooms: [{ id: 'room.start', start: true }, { id: 'room.a' }, { id: 'room.b' }, { id: 'room.c' }],
+  objectTypes: {
+    crate: {
+      points: [
+        { id: 'lid', states: { ok: {}, split: { finding: 'finding.{ref}.lid_split' } } },
+        { id: 'body', states: { ok: {} } },
+      ],
+      variants: { ok: { lid: 'ok', body: 'ok' }, split_lid: { lid: 'split', body: 'ok' } },
+      defaultVariant: 'ok',
+      verbs: [
+        {
+          verb: 'tag',
+          when: { fact: '{ref}.tagged', neq: true },
+          effects: [{ set: '{ref}.tagged', to: true }],
+        },
+        { verb: 'operate', action: 'open', effects: [{ set: '{ref}.open', to: true }] },
+        {
+          verb: 'fix',
+          when: {
+            check: 'object.observed',
+            args: { target: '{ref}', point: 'lid', state: 'split' },
+          },
+          effects: [{ emit: 'test.crate_fixed', data: { crate: '{ref}' } }],
+        },
+      ],
+    },
+    sign: { points: [], variants: { default: {} }, defaultVariant: 'default', verbs: [] },
+  },
+  objects: {
+    'crate.here': { type: 'crate', rooms: ['room.start'] },
+    'crate.away': { type: 'crate', rooms: ['room.a'] },
+    'sign.here': { type: 'sign', rooms: ['room.start'] },
+  },
+  npcs: [{ id: 'npc.keller' }],
 };
 
 export const SESSION_ID = '0b6c3f6e-1d2a-4c55-9e1f-5a7b8c9d0e1f';
@@ -36,6 +70,14 @@ export const testEngine = createEngine({
       (run as (tx: Tx) => void)(tx);
       return null;
     },
+    /** Sets the hidden variant of an object (stands in for mission setup, WP-07). */
+    test_variant: (tx, command) => {
+      tx.emit('object.variant_set', {
+        target: String(command['target']),
+        variant: String(command['variant']),
+      });
+      return null;
+    },
     test_roll: defineCommand<Record<string, never>>({
       validate: () => ({}),
       execute(tx) {
@@ -45,7 +87,7 @@ export const testEngine = createEngine({
         } else if (value < 0.6) {
           tx.applyEffects([{ set: 'test.value', to: Math.floor(value * 100) }]);
         } else {
-          const many = tx.evaluate({ count: { event: 'test.rolled' }, gte: 2 });
+          const many = tx.evaluate({ count: { event: 'test.rolled' }, gte: 2 }, 'knowledge');
           tx.applyEffects([{ emit: 'test.rolled', data: { many } }]);
         }
       },

@@ -1,0 +1,10 @@
+# Tür: nur Darstellung, keine Verben (Verriegeln/Passieren: später über den Core, T6).
+id: door
+source: 'Spielwelt, kein Fachinhalt'
+validation: draft
+name: Tür
+world:
+  frame: 0
+  states:
+    - flag: locked
+      frame: 1

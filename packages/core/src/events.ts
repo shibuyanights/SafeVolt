@@ -1,4 +1,4 @@
-import type { GameState } from './state';
+import type { GameState, ObjectState, ViewKind } from './state';
 import { lookup, type EventData, type Scalar } from './types';
 
 export interface GameEvent {
@@ -21,7 +21,26 @@ export const CoreEvent = {
   findingAdded: 'finding.added',
   rngDrawn: 'rng.drawn',
   attemptStarted: 'attempt.started',
+  viewOpened: 'view.opened',
+  viewClosed: 'view.closed',
+  objectInspected: 'object.inspected',
+  objectVariantSet: 'object.variant_set',
+  objectOperated: 'object.operated',
+  objectFixed: 'object.fixed',
+  objectTagged: 'object.tagged',
+  findingReported: 'finding.reported',
 } as const;
+
+/** Core event types without a state change; reserved all the same (content may not emit them). */
+const RESERVED_WITHOUT_APPLIER: readonly string[] = [
+  CoreEvent.commandRejected,
+  CoreEvent.objectOperated,
+  CoreEvent.objectFixed,
+  CoreEvent.objectTagged,
+  CoreEvent.findingReported,
+];
+
+const VIEW_KINDS: readonly ViewKind[] = ['verbs', 'inspect', 'journal'];
 
 type Applier = (state: GameState, event: GameEvent) => GameState;
 
@@ -53,6 +72,39 @@ const appliers: Readonly<Record<string, Applier>> = {
     return { ...state, rng: { ...state.rng, cursor: cursor + 1 } };
   },
 
+  [CoreEvent.viewOpened]: (state, event) => {
+    const kind = dataString(event, 'kind');
+    if (!VIEW_KINDS.includes(kind as ViewKind))
+      throw new Error(`view.opened: unknown kind ${kind}`);
+    const target = dataScalar(event, 'target');
+    return {
+      ...state,
+      player: {
+        ...state.player,
+        view: { kind: kind as ViewKind, target: typeof target === 'string' ? target : null },
+      },
+    };
+  },
+
+  [CoreEvent.viewClosed]: (state) => ({ ...state, player: { ...state.player, view: null } }),
+
+  [CoreEvent.objectInspected]: (state, event) => {
+    const target = dataString(event, 'target');
+    const object = objectState(state, target);
+    return withObject(state, target, {
+      ...object,
+      inspected: { ...object.inspected, [dataString(event, 'point')]: dataString(event, 'state') },
+    });
+  },
+
+  [CoreEvent.objectVariantSet]: (state, event) => {
+    const target = dataString(event, 'target');
+    return withObject(state, target, {
+      ...objectState(state, target),
+      variant: dataString(event, 'variant'),
+    });
+  },
+
   [CoreEvent.attemptStarted]: (state, event) => {
     const attemptId = dataString(event, 'attemptId');
     const missionId = dataString(event, 'missionId');
@@ -69,7 +121,17 @@ const appliers: Readonly<Record<string, Applier>> = {
 
 /** True for event types whose application changes state; content may not `emit` these. */
 export function isCoreEventType(type: string): boolean {
-  return lookup(appliers, type) !== undefined || type === CoreEvent.commandRejected;
+  return lookup(appliers, type) !== undefined || RESERVED_WITHOUT_APPLIER.includes(type);
+}
+
+function objectState(state: GameState, ref: string): ObjectState {
+  const object = lookup(state.objects, ref);
+  if (!object) throw new Error(`Unknown object ${ref}`);
+  return object;
+}
+
+function withObject(state: GameState, ref: string, object: ObjectState): GameState {
+  return { ...state, objects: { ...state.objects, [ref]: object } };
 }
 
 /** Applies one event: domain change, then tick and log append. Rejects out-of-order events. */

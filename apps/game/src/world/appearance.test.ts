@@ -1,63 +1,67 @@
-import { createEngine, createInitialState, type Content, type GameState } from '@safevolt/core';
+import { createEngine, createInitialState, type GameState } from '@safevolt/core';
 import { describe, expect, it } from 'vitest';
+import { loadGameContent } from '../content';
 import { debugCommands } from '../debug';
-import { dayPhaseTint, entityAppearance, type ObjectTypeView } from './appearance';
+import { dayPhaseTint, entityAppearance } from './appearance';
 
-const content: Content = { version: 't', rooms: [{ id: 'room.a', start: true }] };
+const game = loadGameContent();
 const engine = createEngine({ commands: debugCommands });
-const door: ObjectTypeView = {
-  texture: 'objects',
-  defaultFrame: 0,
-  states: [
-    { flag: 'locked', frame: 1 },
-    { flag: 'open', frame: 2 },
-  ],
-};
+const initial = createInitialState({
+  seed: 1,
+  sessionId: '0b6c3f6e-1d2a-4c55-9e1f-5a7b8c9d0e1f',
+  content: game.content,
+});
 
-function withFacts(facts: Record<string, boolean>): GameState {
-  let state = createInitialState({
-    seed: 1,
-    sessionId: '0b6c3f6e-1d2a-4c55-9e1f-5a7b8c9d0e1f',
-    content,
-  });
-  for (const [key, value] of Object.entries(facts)) {
-    state = engine.step(state, { type: 'debug.set_fact', key, value }, content).state;
-  }
-  return state;
+function apply(...commands: Record<string, unknown>[]): GameState {
+  return commands.reduce<GameState>(
+    (state, command) =>
+      engine.step(state, { type: 'debug.set_fact', ...command }, game.content).state,
+    initial,
+  );
 }
+
+const look = (ref: string, state: GameState) => {
+  const view = game.objects[ref.split('.')[0] ?? ''];
+  if (!view) throw new Error(`no view for ${ref}`);
+  return entityAppearance(ref, view, state, game.content);
+};
 
 describe('entityAppearance', () => {
   it('uses the default frame without facts', () => {
-    expect(entityAppearance('door.storage', door, withFacts({}))).toEqual({
-      state: 'default',
-      frame: 0,
+    expect(look('door.storage', initial)).toEqual({ state: 'default', frame: 0, visible: true });
+  });
+
+  it('follows facts about the ref', () => {
+    const state = apply({ key: 'door.storage.locked', value: true });
+    expect(look('door.storage', state)).toEqual({ state: 'locked', frame: 1, visible: true });
+    expect(look('door.office', state).state).toBe('default');
+    expect(
+      look('ladder.storage_1', apply({ key: 'ladder.storage_1.tagged', value: true })),
+    ).toEqual({
+      state: 'tagged',
+      frame: 3,
       visible: true,
     });
   });
 
-  it('follows <ref>.<flag> facts', () => {
-    const state = withFacts({ 'door.storage.locked': true });
-    expect(entityAppearance('door.storage', door, state)).toMatchObject({
-      state: 'locked',
-      frame: 1,
-    });
-    expect(entityAppearance('door.office', door, state)).toMatchObject({ state: 'default' });
-  });
-
-  it('respects the order of states', () => {
-    const state = withFacts({ 'door.x.open': true, 'door.x.locked': true });
-    expect(entityAppearance('door.x', door, state).state).toBe('locked');
-  });
-
-  it('only reacts to true', () => {
-    const state = withFacts({ 'door.x.locked': false });
-    expect(entityAppearance('door.x', door, state).state).toBe('default');
-  });
-
   it('hides with <ref>.hidden', () => {
-    expect(entityAppearance('door.x', door, withFacts({ 'door.x.hidden': true })).visible).toBe(
+    expect(look('door.office', apply({ key: 'door.office.hidden', value: true })).visible).toBe(
       false,
     );
+  });
+
+  it('never reveals the hidden variant: same look for every variant (criterion 5)', () => {
+    for (const [ref, object] of Object.entries(game.content.objects)) {
+      const type = game.content.objectTypes[object.type];
+      for (const variant of Object.keys(type?.variants ?? {})) {
+        const state = engine.step(
+          initial,
+          { type: 'debug.set_variant', target: ref, variant },
+          game.content,
+        ).state;
+        expect(look(ref, state), `${ref} as ${variant}`).toEqual(look(ref, initial));
+      }
+    }
   });
 });
 

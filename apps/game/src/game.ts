@@ -1,4 +1,4 @@
-import type { GameStore } from '@safevolt/core';
+import type { Content, GameStore } from '@safevolt/core';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -10,9 +10,14 @@ export interface GameView {
   readonly world: WorldScene;
 }
 
-export function startGame(parent: HTMLElement, store: GameStore, world: World): GameView {
+export function startGame(
+  parent: HTMLElement,
+  store: GameStore,
+  world: World,
+  content: Content,
+): GameView {
   const viewport = currentViewport(world);
-  const worldScene = new WorldScene(store, world);
+  const worldScene = new WorldScene(store, world, content);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

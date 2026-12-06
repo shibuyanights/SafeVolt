@@ -5,6 +5,10 @@ const PORT = 4173;
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env['CI'],
+  // Movement tests run in real time on software WebGL; more parallel browsers starve the
+  // game loop (fps collapses under CPU contention) and make walking tests miss their marks.
+  workers: 2,
+  timeout: 60_000,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {

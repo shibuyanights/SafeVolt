@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { yamlPlugin } from './apps/game/yaml-plugin';
 
 export default defineConfig({
   test: {
@@ -13,10 +14,14 @@ export default defineConfig({
         },
       },
       {
+        plugins: [yamlPlugin()],
         test: {
           name: 'game',
           root: './apps/game',
-          alias: { '@assets': fileURLToPath(new URL('./assets', import.meta.url)) },
+          alias: {
+            '@assets': fileURLToPath(new URL('./assets', import.meta.url)),
+            '@content': fileURLToPath(new URL('./content', import.meta.url)),
+          },
           include: ['src/**/*.test.ts'],
           environment: 'node',
         },

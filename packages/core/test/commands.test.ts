@@ -227,7 +227,7 @@ describe('createInitialState', () => {
 
   it('records the content version', () => {
     expect(initialState().meta).toEqual({
-      saveVersion: 2,
+      saveVersion: 3,
       contentVersion: 'test-1',
       sessionId: SESSION_ID,
     });
@@ -247,7 +247,11 @@ describe('createInitialState', () => {
     ],
   ])('needs exactly one start room: %j', (rooms) => {
     expect(() =>
-      createInitialState({ seed: 1, sessionId: SESSION_ID, content: { version: 'v', rooms } }),
+      createInitialState({
+        seed: 1,
+        sessionId: SESSION_ID,
+        content: { ...content, version: 'v', rooms },
+      }),
     ).toThrow(ContentError);
   });
 });

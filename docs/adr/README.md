@@ -16,3 +16,4 @@ Format: Kontext – Entscheid – Konsequenzen – Alternativen. Status: `vorges
 | [0010](0010-tooling-monorepo-ci.md) | Monorepo-Tooling und CI | vorgeschlagen |
 | [0011](0011-event-sourced-core-state.md) | Zustand ändert sich nur durch Events | vorgeschlagen |
 | [0012](0012-debug-access.md) | Debug-Zugang und Debug-Commands | vorgeschlagen |
+| [0013](0013-knowledge-vs-truth.md) | Wissen und Wahrheit getrennt; Ansichten im Core | vorgeschlagen |

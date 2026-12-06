@@ -1,3 +1,6 @@
+import type { Condition } from './conditions';
+import type { EffectSpec } from './effects';
+
 /** A single fact value. Facts, event data and condition operands are built from these. */
 export type Scalar = string | number | boolean | null;
 
@@ -10,6 +13,44 @@ export interface RoomDef {
   readonly start?: boolean;
 }
 
+/** A state a check point can be in, e.g. `ok`, `cracked`. */
+export interface PointStateDef {
+  /** Finding added when the player observes this state; may use `{ref}`. */
+  readonly finding?: string;
+}
+
+/** A check point of an object (rungs, cable, plug …). */
+export interface PointDef {
+  readonly id: string;
+  readonly states: Readonly<Record<string, PointStateDef>>;
+}
+
+/** Object verbs besides `inspect`, which every type with check points has. */
+export type ObjectVerb = 'operate' | 'fix' | 'tag';
+
+export interface VerbDef {
+  readonly verb: ObjectVerb;
+  /** For `operate`: which action (e.g. `switch_off`). */
+  readonly action?: string;
+  /** Availability; evaluated in the *knowledge* context, `{ref}` bound to the instance. */
+  readonly when?: Condition;
+  readonly effects?: readonly EffectSpec[];
+}
+
+export interface ObjectTypeDef {
+  readonly points: readonly PointDef[];
+  /** Variant ID -> state per point. The variant is the hidden truth (ADR-0013). */
+  readonly variants: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  readonly defaultVariant: string;
+  readonly verbs: readonly VerbDef[];
+}
+
+/** An object placed in the world (from the Tiled maps). */
+export interface ObjectDef {
+  readonly type: string;
+  readonly rooms: readonly string[];
+}
+
 /**
  * Content the core needs at runtime. Grows with the content pipeline (WP-06),
  * which will derive this type from the Zod schemas in `@safevolt/schema`.
@@ -19,6 +60,11 @@ export interface Content {
   readonly version: string;
   /** Rooms the player can enter. */
   readonly rooms: readonly RoomDef[];
+  readonly objectTypes: Readonly<Record<string, ObjectTypeDef>>;
+  /** Object instances by `ref`. */
+  readonly objects: Readonly<Record<string, ObjectDef>>;
+  /** People findings can be reported to (filled with WP-05). */
+  readonly npcs: readonly { readonly id: string }[];
 }
 
 /** Thrown when content (conditions, effects, checks) is malformed or refers to unknown names. */

@@ -1,3 +1,4 @@
+import type { Condition, EvaluationScope } from './conditions';
 import { CoreEvent } from './events';
 import type { GameState } from './state';
 import type { Tx } from './tx';
@@ -30,16 +31,28 @@ export function reject(reason: string): Rejection {
   return new Rejection(reason);
 }
 
+export interface ValidationContext {
+  /** Evaluates with the engine's check registry. */
+  readonly evaluate: (condition: Condition, scope: EvaluationScope) => boolean;
+}
+
 export interface CommandDefinition<C> {
   /** Shape and rule check against the current state. Must not emit. */
-  validate(state: GameState, command: RawCommand, content: Content): C | Rejection;
+  validate(
+    state: GameState,
+    command: RawCommand,
+    content: Content,
+    context: ValidationContext,
+  ): C | Rejection;
   /** Emits the events that carry out the validated command. */
   execute(tx: Tx, command: C): void;
 }
 
 export function defineCommand<C>(definition: CommandDefinition<C>): CommandHandler {
   return (tx, raw) => {
-    const result = definition.validate(tx.state, raw, tx.content);
+    const result = definition.validate(tx.state, raw, tx.content, {
+      evaluate: (condition, scope) => tx.evaluate(condition, scope),
+    });
     if (result instanceof Rejection) return result.reason;
     definition.execute(tx, result);
     return null;

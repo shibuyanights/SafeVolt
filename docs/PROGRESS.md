@@ -4,15 +4,15 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** M1 Walking Skeleton – WP-00, WP-02, WP-03 fertig (WP-03: fps-Messung auf Referenzgerät offen), WP-01 offen.
-**Nächster Schritt:** WP-04 (Interaktion und Nahansicht) ‖ WP-06 (Content-Pipeline). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
+**Phase:** M1 Walking Skeleton erreicht (WP-02, WP-03, WP-04 fertig; WP-03: fps auf Referenzgerät offen), WP-01 offen.
+**Nächster Schritt:** WP-06 (Content-Pipeline: Schemas ersetzen die handgeschriebene Prüfung) ‖ WP-05 (Dialoge, inkl. Melden-Oberfläche). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
 
 ## Meilensteine
 
 | # | Meilenstein | Status |
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
-| M1 | Walking Skeleton | in Arbeit (WP-02, WP-03 fertig; WP-04 offen) |
+| M1 | Walking Skeleton | erreicht (fps-Messung T4 offen) |
 | M2 | Mission 01 spielbar | offen |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
@@ -28,7 +28,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 01 | Fachvalidierung und Rechteklärung | offen | |
 | 02 | Core: State, Commands, Events, Save | fertig | 2026-12-04 |
 | 03 | Welt und Rendering | fertig, fps auf Referenzgerät offen (T4) | 2026-12-04 |
-| 04 | Interaktion und Nahansicht | offen | |
+| 04 | Interaktion und Nahansicht | fertig | 2026-12-04 |
 | 05 | Dialogue Engine | offen | |
 | 06 | Content-Pipeline | offen | |
 | 07 | Quest Engine | offen | |
@@ -67,7 +67,10 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T4 | Referenzgerät festlegen (Auftraggeber) und dort 60 fps messen; danach WP-03-Kriterium abhaken. | M3 |
 | T5 | Maps einmal in Tiled öffnen und prüfen (Startstand wurde per Skript erzeugt, nicht in der Tiled-Oberfläche). | WP-04 |
 | T6 | Verriegelte Tür ist nur sichtbar verriegelt; ob sie passierbar ist, entscheidet künftig der Core (Interaktion/Content). | WP-04/07 |
-| T7 | Objekttypen (Darstellung) und Raumliste liegen als Platzhalter in `apps/game/src/devContent.ts`; Umzug nach `content/`. | WP-06 |
+| T7 | Raumliste und Welt-Quelle liegen noch als Platzhalter in `apps/game/src/devContent.ts` (Objekttypen sind seit WP-04 in `content/objects/`). | WP-06 |
+| T8 | Handgeschriebene Content-Prüfung (`apps/game/src/content/`) durch Zod-Schemas und `pnpm content:check` ersetzen; Regeln übernehmen: Kontext knowledge für Verben/Darstellung, Abdeckung ≥ 75 %, Text je Zustand. | WP-06 |
+| T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
+| T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
 
 ## Validierungsstatus Fachinhalte
 
@@ -85,3 +88,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-04 | Entscheide und Abweichungen WP-02: (1) Event-Log des laufenden Versuchs liegt im State (`log`), Archiv aller Logs separat über `appendEvents` (Anpassung Auftraggeber). (2) Event-IDs deterministisch `<attemptId|sessionId>:<seq>` statt ULID; `sessionId`/`attemptId` sind UUIDs aus der View. (3) Neue State-Felder `meta.sessionId`, `attemptCounts`; `player.room` initial `null` – DATA_MODEL §2/§4 nachgeführt. (4) `command.rejected` wird geloggt, erhöht den Tick nicht. (5) `after/before` in strenger Lesart (erstes Referenz-Event). (6) Commands in WP-02 nur `enter_room` und `start_attempt`; übrige folgen mit ihren WPs. (7) Raumliste als Platzhalter `apps/game/src/devContent.ts` (`TODO(WP-06)`). (8) Beim Testen gefunden und behoben: ein einmal gescheiterter Schreibvorgang hätte das Event-Archiv bis zum Reload blockiert → Rückstau mit Nachholen. |
 | 2026-12-04 | **WP-03** umgesetzt: drei Tiled-Maps (Büro, Korridor, Lager) mit dokumentierter Konvention (`assets/maps/README.md`), `BootScene` + `WorldScene` (Arcade-Kollision mit Fuss-Hitbox, Ecken-Hilfe, Kamera folgt, Raumwechsel über Türen mit Fade – der Raum folgt immer `player.room` im Core), 4-Richtungs-Animation, ganzzahlige Skalierung in Geräte-Pixeln mit deckungsgleichem DOM-Overlay, Darstellung von Weltobjekten aus Core-Fakten (`<ref>.<flag>`), Tageszeit-Farbton aus `clock.dayPhase`. Phaser 4 bestätigt (ADR-0002). Debug-Zugang und `debug.set_fact` (ADR-0012). 72 App-Unit-Tests, 109 Core-Tests, 14 E2E-Tests grün; headless 57–60 fps. |
 | 2026-12-04 | Entscheide und Abweichungen WP-03: (1) Startraum aus dem Content (`rooms: { id, start }[]`), gesetzt in `createInitialState` – Core-Änderung, `player.room` nie mehr `null`, `SAVE_VERSION` 2 (alte Entwicklungs-Spielstände werden verworfen). (2) `debug.set_fact`-Events tragen `data.debug = true`; die App erweitert die Registry nur um Debug-Commands (ADR-0012). (3) Platzhalter-Grafik per Wegwerf-Generator (`tools/placeholder-art`), keine Fremd-Assets. (4) Maps einmalig aus ASCII-Skizzen erzeugt, seither Quelle (T5). (5) Verriegelte Tür nur sichtbar (T6). (6) 60-fps-Kriterium offen bis Referenzgerät (T4). (7) Map-Prüfung als App-Test (`world/config.test.ts`); vollständiger Map-Validator bleibt WP-06. |
+| 2026-12-04 | **WP-04** umgesetzt: Objekttypen als YAML (`content/objects/`, Vite-Plugin + kleine handgeschriebene Prüfung), UI-Texte in `content/texts/de.yaml`. Core: `objects` (Wahrheit `variant` / Wissen `inspected`), `player.view` statt `inputMode`, Commands `open_verbs`, `open_journal`, `close_view`, `inspect`, `operate`, `fix`, `tag`, `report`, Abfrage `availableVerbs`, Platzhalter `{ref}`, Auswertungskontexte knowledge/truth mit `object.actual` nur für truth (ADR-0013). View: Fokus mit dezentem Umriss und Taste E, Verb-Menü, Nahansicht mit freiem Prüf-Cursor (DOM, ADR-0002-Nachtrag), Journal (Taste J). Beispielobjekt Leiter (Lager). 175 Core-, 94 App-, 4 Tooling-Unit-Tests; 18 E2E-Tests grün (Interaktion 5× wiederholt stabil). |
+| 2026-12-04 | Entscheide und Abweichungen WP-04: (1) Minimaler YAML-Lader schon jetzt (für Kriterium 1); Schemas bleiben WP-06 (T8). (2) Nahansicht im DOM statt Phaser-Scene (ADR-0002). (3) Zwei Auswertungskontexte nach Vorgabe des Auftraggebers; Ablehnung beim Laden getestet. (4) Freier Cursor mit Abdeckungsregel ≥ 75 % und Antwort auch im Gutzustand. (5) `report` nur im Core (T9). (6) `SAVE_VERSION` 3. (7) Gefunden und behoben: schneller Tipp auf E ging in Phaser verloren (Keydown und Keyup im selben Frame); Bestätigen mit E im Menü öffnete das Menü erneut (Phaser meldet Tasten teils synchron, teils verzögert) – Schutz über Zeitstempel und aktiven Weltmodus. (8) Darstellungsregeln können neben `flag` eine `when`-Bedingung haben (Voraussetzung für die Kontextprüfung). (9) Ein `pnpm dev` des Auftraggebers lief parallel; Tests liefen gegen den eigenen Preview-Server. (10) E2E: Playwright auf 2 Worker und 60 s pro Test begrenzt, Lauf-Hilfsfunktion korrigiert Überschiessen – die Echtzeit-Lauftests scheiterten bei Speicherknappheit des Entwicklungsrechners (Swap, Load > 30); unter normaler Last 36/36 bei doppelter Wiederholung. |

@@ -106,9 +106,12 @@ function tiles(): Canvas {
   return c;
 }
 
-/** Objects: frame 0 door, frame 1 door locked. */
+/**
+ * Objects: 0 door, 1 door locked, 2 ladder, 3 ladder tagged, 4 cable reel, 5 cable reel tagged.
+ * Defect variants never get their own world frame (WP-04, criterion 5).
+ */
 function objects(): Canvas {
-  const c = new Canvas(T * 2, T);
+  const c = new Canvas(T * 6, T);
   for (const frame of [0, 1]) {
     const x = frame * T;
     c.rect(x, 0, T, T, [60, 50, 40]);
@@ -118,6 +121,99 @@ function objects(): Canvas {
   c.rect(T + 2, 6, T - 4, 2, [150, 150, 156]); // hasp
   c.rect(T + 6, 8, 4, 4, [128, 128, 138]); // padlock body
   c.rect(T + 7, 9, 2, 1, [70, 70, 76]);
+  const tag = (x: number) => {
+    c.rect(x + 10, 3, 5, 6, [214, 206, 190]); // paper tag (neutral, no signal colour)
+    c.rect(x + 11, 5, 3, 1, [90, 84, 76]);
+    c.rect(x + 9, 3, 1, 1, [60, 60, 60]);
+  };
+  for (const x of [2 * T, 3 * T]) {
+    c.rect(x + 3, 0, 2, T, [150, 126, 92]); // rails
+    c.rect(x + 11, 0, 2, T, [150, 126, 92]);
+    for (const y of [2, 6, 10, 14]) c.rect(x + 5, y, 6, 1, [128, 104, 76]);
+  }
+  tag(3 * T);
+  for (const x of [4 * T, 5 * T]) {
+    c.rect(x + 2, 3, 12, 11, [70, 74, 86]); // drum
+    c.rect(x + 4, 5, 8, 7, [52, 54, 62]);
+    c.rect(x + 6, 7, 4, 3, [96, 100, 112]);
+    c.rect(x + 12, 12, 3, 2, [40, 40, 46]); // cable end
+  }
+  tag(5 * T);
+  return c;
+}
+
+const CLOSEUP_W = 160;
+const CLOSEUP_H = 120;
+const BG: Rgba = [36, 40, 48];
+
+/** Ladder close-up: rails x 50–57 and 103–110, six rungs. */
+function ladderCloseup(): Canvas {
+  const c = new Canvas(CLOSEUP_W, CLOSEUP_H);
+  c.rect(0, 0, CLOSEUP_W, CLOSEUP_H, BG);
+  for (const x of [50, 103]) {
+    c.rect(x, 6, 8, 108, [168, 140, 100]);
+    c.rect(x, 6, 2, 108, [196, 168, 124]);
+    c.rect(x + 6, 6, 2, 108, [132, 108, 76]);
+  }
+  for (let i = 0; i < 6; i++) {
+    const y = 16 + i * 16;
+    c.rect(58, y, 45, 5, [150, 122, 88]);
+    c.rect(58, y, 45, 1, [178, 150, 110]);
+    c.rect(58, y + 4, 45, 1, [116, 92, 66]);
+  }
+  return c;
+}
+
+/** Overlay: crack in the third rung (y 48–52). */
+function ladderRungCracked(): Canvas {
+  const c = new Canvas(CLOSEUP_W, CLOSEUP_H);
+  const crack: Rgba = [40, 30, 24];
+  const steps = [
+    [72, 48],
+    [73, 49],
+    [74, 49],
+    [75, 50],
+    [76, 51],
+    [77, 51],
+    [78, 52],
+    [79, 51],
+    [80, 50],
+    [81, 50],
+    [82, 49],
+  ];
+  for (const [x, y] of steps) c.rect(x ?? 0, y ?? 0, 1, 2, crack);
+  c.rect(76, 48, 3, 5, [24, 20, 18]);
+  return c;
+}
+
+/** Cable reel close-up: drum (x 20–100), cable (x 100–130), plug (x 130–154). */
+function cableReelCloseup(): Canvas {
+  const c = new Canvas(CLOSEUP_W, CLOSEUP_H);
+  c.rect(0, 0, CLOSEUP_W, CLOSEUP_H, BG);
+  for (let y = 0; y < CLOSEUP_H; y++) {
+    for (let x = 0; x < 100; x++) {
+      const d = Math.hypot(x - 60, y - 60);
+      if (d <= 38)
+        c.rect(x, y, 1, 1, d > 34 ? [56, 60, 72] : d > 14 ? [84, 88, 102] : [120, 124, 136]);
+    }
+  }
+  c.rect(96, 62, 36, 6, [44, 46, 52]); // cable
+  c.rect(96, 62, 36, 1, [70, 72, 80]);
+  c.rect(130, 52, 22, 26, [190, 188, 182]); // plug body
+  c.rect(130, 52, 22, 2, [214, 212, 206]);
+  c.rect(152, 58, 4, 3, [150, 150, 156]); // pins
+  c.rect(152, 68, 4, 3, [150, 150, 156]);
+  return c;
+}
+
+/** Overlay: damaged cable jacket with exposed conductors. */
+function cableDamaged(): Canvas {
+  const c = new Canvas(CLOSEUP_W, CLOSEUP_H);
+  c.rect(110, 61, 10, 8, [36, 40, 48]);
+  c.rect(110, 62, 10, 2, [184, 116, 64]); // copper
+  c.rect(111, 65, 9, 2, [92, 110, 150]);
+  c.rect(109, 61, 1, 8, [44, 46, 52]);
+  c.rect(120, 61, 1, 8, [44, 46, 52]);
   return c;
 }
 
@@ -152,13 +248,18 @@ function player(): Canvas {
   return c;
 }
 
-const out = new URL('../../assets/sprites/placeholder/', import.meta.url);
-mkdirSync(out, { recursive: true });
-for (const [name, canvas] of [
-  ['tiles', tiles()],
-  ['objects', objects()],
-  ['player', player()],
-] as const) {
-  writeFileSync(new URL(`${name}.png`, out), png(canvas));
-}
-console.log('placeholder art written to assets/sprites/placeholder/');
+const sprites = new URL('../../assets/sprites/placeholder/', import.meta.url);
+const inspect = new URL('../../assets/inspect/', import.meta.url);
+mkdirSync(sprites, { recursive: true });
+mkdirSync(inspect, { recursive: true });
+const files: [URL, string, Canvas][] = [
+  [sprites, 'tiles', tiles()],
+  [sprites, 'objects', objects()],
+  [sprites, 'player', player()],
+  [inspect, 'ladder', ladderCloseup()],
+  [inspect, 'ladder.rungs.cracked', ladderRungCracked()],
+  [inspect, 'cable_reel', cableReelCloseup()],
+  [inspect, 'cable_reel.cable.damaged', cableDamaged()],
+];
+for (const [dir, name, canvas] of files) writeFileSync(new URL(`${name}.png`, dir), png(canvas));
+console.log('placeholder art written to assets/sprites/placeholder/ and assets/inspect/');

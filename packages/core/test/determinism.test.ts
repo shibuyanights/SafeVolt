@@ -36,6 +36,20 @@ const commandArb: fc.Arbitrary<RawCommand> = fc.oneof(
   fc.constant({ type: 'test_roll' }),
   fc.constant({ type: 'test_roll' }),
   fc.constant({ type: 'talk', npc: 'keller' }),
+  fc.constant({ type: 'open_verbs', target: 'crate.here' }),
+  fc.constant({ type: 'open_journal' }),
+  fc.constant({ type: 'close_view' }),
+  fc.constant({ type: 'inspect', target: 'crate.here' }),
+  fc.record({
+    type: fc.constant('inspect'),
+    target: fc.constant('crate.here'),
+    point: fc.constantFrom('lid', 'body'),
+  }),
+  fc.constant({ type: 'tag', target: 'crate.here' }),
+  fc.constant({ type: 'fix', target: 'crate.here' }),
+  fc.constant({ type: 'operate', target: 'crate.here', action: 'open' }),
+  fc.constant({ type: 'test_variant', target: 'crate.here', variant: 'split_lid' }),
+  fc.constant({ type: 'report', finding: 'finding.crate.here.lid_split', to: 'npc.keller' }),
   fc.record({ type: fc.constant('enter_room'), room: fc.integer() }),
 );
 

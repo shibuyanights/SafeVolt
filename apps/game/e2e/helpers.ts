@@ -1,0 +1,80 @@
+import type { Page } from '@playwright/test';
+
+// page.evaluate / waitForFunction take expression strings: the e2e tsconfig has no DOM types.
+
+export interface Probe {
+  room: string | null;
+  player: { x: number; y: number; facing: string };
+  entities: Record<string, { state: string; frame: number; visible: boolean }>;
+  focus: string | null;
+  fps: number;
+  zoom: number;
+  transitioning: boolean;
+}
+
+export const probe = (page: Page) => page.evaluate<Probe>('window.safevolt.world()');
+
+export async function openWorld(page: Page) {
+  await page.goto('/?debug');
+  await page.waitForFunction("window.safevolt?.world?.().room === 'room.office'");
+}
+
+/** Holds a key until the condition (a JS expression over `w = window.safevolt.world()`) holds. */
+export async function holdUntil(page: Page, key: string, condition: string, timeout = 10_000) {
+  await page.keyboard.down(key);
+  try {
+    await page.waitForFunction(
+      `(() => { const w = window.safevolt.world(); return ${condition}; })()`,
+      null,
+      { timeout },
+    );
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+
+/** Holds a key for a while and returns the probe once the player has stopped moving. */
+export async function holdFor(page: Page, key: string, ms: number) {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(ms);
+  await page.keyboard.up(key);
+  await page.waitForTimeout(100);
+  return probe(page);
+}
+
+/**
+ * Walks along one axis to within `tolerance` px of `target`: a coarse hold first, then
+ * short taps. Corrects overshoot (slow frames under load can carry the player past).
+ */
+export async function walkTo(page: Page, axis: 'x' | 'y', target: number, tolerance = 4) {
+  const [less, more] = axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const position = (await probe(page)).player[axis];
+    const distance = target - position;
+    if (Math.abs(distance) <= tolerance) return;
+    const key = distance > 0 ? more : less;
+    if (Math.abs(distance) > 16) {
+      const stop = distance > 0 ? `>= ${target - 12}` : `<= ${target + 12}`;
+      await holdUntil(page, key, `w.player.${axis} ${stop}`);
+    } else {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(40);
+      await page.keyboard.up(key);
+    }
+    await page.waitForTimeout(60);
+  }
+  throw new Error(`could not reach ${axis} = ${target}`);
+}
+
+/** From a new game in the office: walk to the storage ladder and face it (keyboard only). */
+export async function walkToLadder(page: Page) {
+  await holdUntil(page, 'ArrowRight', "w.room === 'room.corridor' && !w.transitioning");
+  await walkTo(page, 'x', 120);
+  await holdUntil(page, 'ArrowUp', "w.room === 'room.storage' && !w.transitioning");
+  await holdUntil(page, 'ArrowUp', 'w.player.y <= 55');
+  await walkTo(page, 'x', 56);
+  await holdUntil(page, 'ArrowUp', "w.focus === 'ladder.storage_1'", 1000);
+}
+
+export const dispatch = (page: Page, command: Record<string, unknown>) =>
+  page.evaluate(`window.safevolt.dispatch(${JSON.stringify(command)})`);

@@ -1,47 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-// page.evaluate / waitForFunction take expression strings: the e2e tsconfig has no DOM types.
-
-interface Probe {
-  room: string | null;
-  player: { x: number; y: number; facing: string };
-  entities: Record<string, { state: string; frame: number; visible: boolean }>;
-  fps: number;
-  zoom: number;
-  transitioning: boolean;
-}
-
-const probe = (page: Page) => page.evaluate<Probe>('window.safevolt.world()');
-
-async function openWorld(page: Page) {
-  await page.goto('/?debug');
-  await page.waitForFunction("window.safevolt?.world?.().room === 'room.office'");
-}
-
-/** Holds a key until the condition (a JS expression over `w = window.safevolt.world()`) holds. */
-async function holdUntil(page: Page, key: string, condition: string, timeout = 6000) {
-  await page.keyboard.down(key);
-  try {
-    await page.waitForFunction(
-      `(() => { const w = window.safevolt.world(); return ${condition}; })()`,
-      null,
-      {
-        timeout,
-      },
-    );
-  } finally {
-    await page.keyboard.up(key);
-  }
-}
-
-/** Holds a key for a while and returns the probe once the player has stopped moving. */
-async function holdFor(page: Page, key: string, ms: number) {
-  await page.keyboard.down(key);
-  await page.waitForTimeout(ms);
-  await page.keyboard.up(key);
-  await page.waitForTimeout(100);
-  return probe(page);
-}
+import { holdFor, holdUntil, openWorld, probe, walkTo } from './helpers';
 
 test('holding a key moves the player; walls stop it', async ({ page }) => {
   await openWorld(page);
@@ -67,7 +25,7 @@ test('doors work in both directions and report enter_room to the core', async ({
   await holdUntil(page, 'ArrowRight', "w.room === 'room.corridor' && !w.transitioning");
 
   // To the storage door in the corridor's north wall (tile x=7, centre x=120), then up.
-  await holdUntil(page, 'ArrowRight', 'w.player.x >= 118');
+  await walkTo(page, 'x', 120);
   await holdUntil(page, 'ArrowUp', "w.room === 'room.storage' && !w.transitioning");
   await holdUntil(page, 'ArrowDown', "w.room === 'room.corridor' && !w.transitioning");
 

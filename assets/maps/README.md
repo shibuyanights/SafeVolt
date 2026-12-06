@@ -30,7 +30,7 @@ Jedes Objekt hat mindestens eine dieser Properties (sonst ist es ein Fehler):
 |---|---|---|
 | `door_to` | Rechteck | Tür: Betreten fragt den Core nach `enter_room` in diesen Raum. Optional `spawn`: Spawn-ID im Zielraum; fehlt sie, gilt die ID des Raums, aus dem man kommt. |
 | `spawn` | Punkt (ohne `door_to`) | Spawnpunkt; Position = Füsse der Figur. Jeder Raum braucht `default` (neues Spiel, Laden) und einen Spawn pro Nachbarraum (ID = Nachbarraum-ID), nicht auf der Tür, sonst löst sie sofort wieder aus. |
-| `ref` | Rechteck | Weltobjekt mit Content-ID, z. B. `door.storage`. Der Objekttyp ist das erste Segment (`door`). Darstellung folgt Core-Fakten: `<ref>.<flag> = true` wählt den Frame dieses Zustands, `<ref>.hidden = true` blendet aus (Typen siehe `apps/game/src/devContent.ts`, ab WP-06 `content/objects/`). |
+| `ref` | Rechteck | Weltobjekt mit Content-ID, z. B. `door.storage`. Der Objekttyp ist das erste Segment (`door`). Darstellung folgt Core-Fakten: `<ref>.<flag> = true` wählt den Frame dieses Zustands, `<ref>.hidden = true` blendet aus (Typen in `content/objects/<typ>.yaml`). |
 | `slot` | Rechteck | Gefahren-Slot (WP-11). Wird gelesen, aber noch nicht dargestellt. |
 
 Eine Tür, deren Zustand sichtbar sein soll, trägt `door_to` **und** `ref`. Dieselbe physische Tür hat auf beiden Seiten dieselbe `ref`.

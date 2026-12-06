@@ -1,7 +1,14 @@
 import { coreCommands, type CommandRegistry, type RawCommand } from './commands';
-import { coreChecks, evaluate, type CheckRegistry, type Condition } from './conditions';
+import {
+  coreChecks,
+  evaluate,
+  type CheckRegistry,
+  type Condition,
+  type EvaluationScope,
+} from './conditions';
 import { applyEffects, coreEffects, type EffectRegistry, type EffectSpec } from './effects';
 import { applyEvent, CoreEvent, type GameEvent } from './events';
+import { objectCommands } from './objects';
 import { rngValue } from './rng';
 import { logIdOf, type GameState } from './state';
 import type { Tx } from './tx';
@@ -26,7 +33,7 @@ export interface EngineRegistries {
 /** Builds an engine; extra registries are merged over the core ones (later modules, tests). */
 export function createEngine(extra: Partial<EngineRegistries> = {}): Engine {
   const registries: EngineRegistries = {
-    commands: { ...coreCommands, ...extra.commands },
+    commands: { ...coreCommands, ...objectCommands, ...extra.commands },
     checks: { ...coreChecks, ...extra.checks },
     effects: { ...coreEffects, ...extra.effects },
   };
@@ -127,10 +134,10 @@ class Transaction implements Tx {
     return value;
   }
 
-  evaluate(condition: Condition): boolean {
+  evaluate(condition: Condition, scope: EvaluationScope): boolean {
     return evaluate(
       condition,
-      { state: this.#state, content: this.content },
+      { state: this.#state, content: this.content, scope },
       this.registries.checks,
     );
   }

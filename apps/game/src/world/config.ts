@@ -1,5 +1,6 @@
 import type { Content } from '@safevolt/core';
-import type { DayPhaseTints, ObjectTypeView } from './appearance';
+import type { ObjectView } from '../content/objectTypes';
+import type { DayPhaseTints } from './appearance';
 import { parseRoomMap, type RoomMap } from './tiled';
 
 /** Everything the world view needs, as data. */
@@ -9,7 +10,8 @@ export interface WorldSource {
   readonly textures: { readonly tiles: string; readonly objects: string; readonly player: string };
   /** Name of the embedded tileset in the Tiled maps. */
   readonly tilesetName: string;
-  readonly objectTypes: Readonly<Record<string, ObjectTypeView>>;
+  /** Object types from content/objects/*.yaml (view part). */
+  readonly objectTypes: Readonly<Record<string, ObjectView>>;
   readonly dayPhaseTints: DayPhaseTints;
   /** Pixels per second. */
   readonly playerSpeed: number;
@@ -65,7 +67,7 @@ export function checkWorld(world: World, content: Content): string[] {
       if (!target.map.spawns[spawn]) problems.push(`${id}: ${door.to} has no spawn "${spawn}"`);
     }
     for (const entity of map.entities) {
-      if (!world.objectTypes[entity.type]) {
+      if (!world.objectTypes[entity.type] || !content.objectTypes[entity.type]) {
         problems.push(`${id}: ${entity.ref} has unknown object type ${entity.type}`);
       }
     }

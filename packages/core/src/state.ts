@@ -2,9 +2,31 @@ import type { GameEvent } from './events';
 import { ContentError, isSeed, isUuid, lookup, type Content, type Scalar } from './types';
 
 /** Bump when the shape of `GameState` changes incompatibly. Old saves are then discarded. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type InputMode = 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu';
+
+export type ViewKind = 'verbs' | 'inspect' | 'journal';
+
+/** The view laid over the world, if any. Decides the input mode. */
+export interface View {
+  readonly kind: ViewKind;
+  /** Object `ref` the view is about (`null` for the journal). */
+  readonly target: string | null;
+}
+
+export function inputModeOf(view: View | null): InputMode {
+  if (view === null) return 'world';
+  return view.kind === 'inspect' ? 'inspect' : 'menu';
+}
+
+/** Per object instance: the hidden truth and what the player has found out. */
+export interface ObjectState {
+  /** Hidden truth: never readable in the knowledge context (ADR-0013). */
+  readonly variant: string;
+  /** Point -> observed state, only after the player checked it. */
+  readonly inspected: Readonly<Record<string, string>>;
+}
 export type DayPhase = 'morning' | 'noon' | 'evening';
 
 export interface Finding {
@@ -38,10 +60,11 @@ export interface GameState {
   readonly rng: { readonly seed: number; readonly cursor: number };
   /** `tick` counts accepted commands; no wall-clock time in the core. */
   readonly clock: { readonly tick: number; readonly dayPhase: DayPhase };
-  readonly player: { readonly room: string; readonly inputMode: InputMode };
+  readonly player: { readonly room: string; readonly view: View | null };
   /** Flat fact store: `"entity.property" -> value`. */
   readonly facts: Readonly<Record<string, Scalar>>;
   readonly findings: readonly Finding[];
+  readonly objects: Readonly<Record<string, ObjectState>>;
   readonly attempt: Attempt | null;
   /** Attempts started per mission, for `Attempt.number`. */
   readonly attemptCounts: Readonly<Record<string, number>>;
@@ -63,13 +86,24 @@ export function createInitialState({ seed, sessionId, content }: InitialStateOpt
     meta: { saveVersion: SAVE_VERSION, contentVersion: content.version, sessionId },
     rng: { seed, cursor: 0 },
     clock: { tick: 0, dayPhase: 'morning' },
-    player: { room: startRoomOf(content), inputMode: 'world' },
+    player: { room: startRoomOf(content), view: null },
     facts: {},
     findings: [],
+    objects: initialObjects(content),
     attempt: null,
     attemptCounts: {},
     log: { attemptId: null, events: [] },
   };
+}
+
+function initialObjects(content: Content): Record<string, ObjectState> {
+  const objects: Record<string, ObjectState> = {};
+  for (const [ref, object] of Object.entries(content.objects)) {
+    const type = lookup(content.objectTypes, object.type);
+    if (!type) throw new ContentError(`${ref}: unknown object type ${object.type}`);
+    objects[ref] = { variant: type.defaultVariant, inspected: {} };
+  }
+  return objects;
 }
 
 /** The room a new game begins in: the one room marked `start` in the content. */
@@ -109,7 +143,7 @@ export function isReservedFactKey(key: string): boolean {
 /** Reads a fact. Unset facts are `undefined`; derived facts come from structured state. */
 export function readFact(state: GameState, key: string): Scalar | undefined {
   if (key === 'player.room') return state.player.room;
-  if (key === 'player.inputMode') return state.player.inputMode;
+  if (key === 'player.inputMode') return inputModeOf(state.player.view);
   if (key.startsWith(FINDING_PREFIX)) return state.findings.some((finding) => finding.id === key);
   return lookup(state.facts, key);
 }

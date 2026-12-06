@@ -22,7 +22,13 @@ describe('isDebugEnabled', () => {
 });
 
 describe('debug.set_fact', () => {
-  const content: Content = { version: 't', rooms: [{ id: 'room.a', start: true }] };
+  const content: Content = {
+    version: 't',
+    rooms: [{ id: 'room.a', start: true }],
+    objectTypes: {},
+    objects: {},
+    npcs: [],
+  };
   const engine = createEngine({ commands: debugCommands });
   const initial = createInitialState({
     seed: 1,

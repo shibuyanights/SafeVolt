@@ -1,5 +1,6 @@
 import {
   CoreEvent,
+  lookup,
   defineCommand,
   isReservedFactKey,
   isScalar,
@@ -15,6 +16,7 @@ export interface WorldProbe {
   readonly room: string | null;
   readonly player: { readonly x: number; readonly y: number; readonly facing: string };
   readonly entities: Readonly<Record<string, { state: string; frame: number; visible: boolean }>>;
+  readonly focus: string | null;
   readonly fps: number;
   readonly zoom: number;
   readonly transitioning: boolean;
@@ -70,6 +72,21 @@ export const debugCommands: CommandRegistry = {
     execute(tx, { key, value }) {
       const from = readFact(tx.state, key) ?? null;
       tx.emit(CoreEvent.factChanged, { key, from, to: value, debug: true });
+    },
+  }),
+  /** Sets the hidden variant of an object (stands in for mission setup, WP-07). */
+  'debug.set_variant': defineCommand<{ target: string; variant: string }>({
+    validate(state, { target, variant }, content) {
+      if (typeof target !== 'string' || typeof variant !== 'string')
+        return reject('invalid_command');
+      const object = lookup(content.objects, target);
+      const type = object && lookup(content.objectTypes, object.type);
+      if (!type || !lookup(type.variants, variant)) return reject('unknown_variant');
+      if (lookup(state.objects, target)?.variant === variant) return reject('no_change');
+      return { target, variant };
+    },
+    execute(tx, { target, variant }) {
+      tx.emit(CoreEvent.objectVariantSet, { target, variant, debug: true });
     },
   }),
 };

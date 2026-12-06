@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { devContent, devWorldSource } from '../devContent';
-import { buildWorld, checkWorld, type World } from './config';
+import { loadGameContent } from '../content';
+import { checkWorld, type World } from './config';
+
+const game = loadGameContent();
+const devContent = game.content;
 
 describe('the shipped maps', () => {
   it('match content, doors, spawns and object types', () => {
-    expect(checkWorld(buildWorld(devWorldSource), devContent)).toEqual([]);
+    expect(checkWorld(game.world, devContent)).toEqual([]);
   });
 
   it('connect every room with doors in both directions', () => {
-    const world = buildWorld(devWorldSource);
+    const world = game.world;
     for (const [id, { map }] of Object.entries(world.rooms)) {
       for (const door of map.doors) {
         const back = world.rooms[door.to]?.map.doors.some((d) => d.to === id);
@@ -19,7 +22,7 @@ describe('the shipped maps', () => {
 });
 
 describe('checkWorld', () => {
-  const world = buildWorld(devWorldSource);
+  const world = game.world;
   const office = world.rooms['room.office'];
   if (!office) throw new Error('office missing');
 

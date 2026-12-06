@@ -111,7 +111,8 @@ interface GameState {
   meta: { saveVersion: number; contentVersion: string; sessionId: string; learnerId?: string };  // sessionId: UUID aus der View (ADR-0011)
   rng:  { seed: number; cursor: number };
   clock: { tick: number; dayPhase: 'morning' | 'noon' | 'evening' };  // tick = Anzahl Commands, keine Echtzeit
-  player: { room: string; inputMode: 'world' | 'dialogue' | 'inspect' | 'installation' | 'menu' };  // neues Spiel: Startraum aus dem Content
+  player: { room: string; view: { kind: 'verbs' | 'inspect' | 'journal'; target: string | null } | null };  // neues Spiel: Startraum aus dem Content; inputMode wird aus view abgeleitet
+  objects: Record<ObjectRef, { variant: string; inspected: Record<PointId, StateId> }>;  // variant = verborgene Wahrheit, inspected = Wissen (ADR-0013)
   facts: Record<string, Scalar>;                 // "workshop.s3.state": "blocking"
   inventory: { case: ItemInstanceId[]; worn: Partial<Record<PpeSlot, ItemInstanceId>> };
   items: Record<ItemInstanceId, { type: string; variant: string; inspected: string[]; tagged?: 'defect'; location: string }>;
@@ -131,6 +132,8 @@ Der Faktenspeicher ist bewusst flach (`"entity.property": value`). Bedingungen u
 
 Umgesetzt ab WP-02: `meta`, `rng`, `clock`, `player`, `facts`, `findings`, `attempt`, `attemptCounts`, `log`. Die übrigen Teile kommen mit ihren Arbeitspaketen. Der State ändert sich nur durch Events (ADR-0011). `player.*` und `finding.<id>` sind als Fakten lesbar, werden aber aus dem strukturierten State abgeleitet; `set` auf reservierte Präfixe ist ein Content-Fehler.
 
+Ab WP-04: `objects` (Wahrheit `variant` und Wissen `inspected` getrennt) und `player.view`. Bedingungen werden im Kontext `knowledge` (Verben, Darstellung, Journal, Dialog) oder `truth` (Gates, Evidenzregeln) ausgewertet; nur `truth` darf `object.actual` nutzen (ADR-0013). Objekttypen (`content/objects/*.yaml`) bilden Prüfstellen, Varianten, Verben und Darstellung ab; Objektinstanzen stammen aus den Tiled-Maps.
+
 ## 3. Commands
 
 ```ts
@@ -138,7 +141,10 @@ type Command =
   | { type: 'enter_room'; room: string }
   | { type: 'talk'; npc: string }
   | { type: 'choose_topic'; topic: string }
-  | { type: 'inspect'; target: string; point?: string }
+  | { type: 'open_verbs'; target: string }                    // Ansichten (WP-04, ADR-0013)
+  | { type: 'open_journal' }
+  | { type: 'close_view' }
+  | { type: 'inspect'; target: string; point?: string }       // ohne point: Nahansicht öffnen
   | { type: 'take' | 'drop' | 'equip' | 'unequip'; item: ItemInstanceId; where?: string }
   | { type: 'use'; item: ItemInstanceId; on: string }
   | { type: 'operate'; target: string; action: string }      // z. B. q5 → open

@@ -41,3 +41,7 @@ Geprüft mit Phaser 4.2.1, Chromium (Playwright, WebGL). **Ergebnis: Phaser 4 be
 | Overlay | DOM-Overlay wird auf dasselbe Rechteck wie der Canvas gelegt (`--pixel-scale` als CSS-Variable); bei Fenstergrössenwechsel nachgeführt. |
 | Tageszeit | Rechteck mit `BlendModes.MULTIPLY` über der Kamera. Die neuen Kamera-Filter (`camera.filters`) wären eine Alternative, sind für einen Farbton aber nicht nötig. |
 | Leistung | Headless (Software-WebGL) 57–60 fps. Messung auf dem Referenzgerät steht aus. |
+
+## Nachtrag WP-04 (2026-12-04): Nahansicht im DOM
+
+Abweichend von Entscheid 1 ist die **Nahansicht eine React/DOM-Ansicht** statt einer Phaser-Scene: Illustration als ganzzahlig skaliertes `<img>`, Zustands-Overlays darüber, freier Prüf-Cursor (Tastatur und Maus), Texte im DOM. Gründe: Text, Tastaturfokus und Overlays sind im DOM einfacher; die Welt läuft dahinter weiter. Die Anlagenansicht (WP-12) wird neu bewertet. Tastendrücke: Phaser meldet Tasten teils synchron, teils einen Frame später; die Welt nimmt E/J nur an, wenn der Weltmodus beim Tastendruck schon aktiv war (Schutz gegen Doppelauslösung beim Bestätigen in einem Menü).

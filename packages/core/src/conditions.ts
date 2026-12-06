@@ -45,22 +45,102 @@ export type Condition =
   | AnyCondition
   | NotCondition;
 
+/**
+ * Evaluation context (ADR-0013).
+ * - `knowledge`: only what the player can know (facts, findings, inspected states).
+ *   For verb availability, appearance, journal, dialogue topics.
+ * - `truth`: additionally the hidden truth (`object.actual`). Only for gates and evidence rules.
+ */
+export type EvaluationScope = 'knowledge' | 'truth';
+
 export interface ConditionContext {
   readonly state: GameState;
   readonly content: Content;
+  readonly scope: EvaluationScope;
 }
 
 /** Named checks are the engine's extension point (QUEST_ENGINE.md §2). */
 export type CheckHandler = (args: CheckArgs, context: ConditionContext) => boolean;
-export type CheckRegistry = Readonly<Record<string, CheckHandler>>;
+
+export interface CheckDef {
+  /** `truth` checks see the hidden truth and are refused in the knowledge context. */
+  readonly scope: EvaluationScope;
+  readonly run: CheckHandler;
+}
+
+export type CheckRegistry = Readonly<Record<string, CheckDef>>;
 
 export const coreChecks: CheckRegistry = {
-  'finding.exists': (args, { state }) => {
-    const finding = lookup(args, 'finding');
-    if (typeof finding !== 'string') throw new ContentError('finding.exists needs args.finding');
-    return state.findings.some((entry) => entry.id === finding);
+  'finding.exists': {
+    scope: 'knowledge',
+    run: (args, { state }) => {
+      const finding = stringArg(args, 'finding', 'finding.exists');
+      return state.findings.some((entry) => entry.id === finding);
+    },
+  },
+  /** The player checked the object (at `point`, or anywhere). */
+  'object.inspected': {
+    scope: 'knowledge',
+    run: (args, { state }) => {
+      const inspected = lookup(
+        state.objects,
+        stringArg(args, 'target', 'object.inspected'),
+      )?.inspected;
+      const point = lookup(args, 'point');
+      if (!inspected) return false;
+      return typeof point === 'string'
+        ? lookup(inspected, point) !== undefined
+        : Object.keys(inspected).length > 0;
+    },
+  },
+  /** The player observed `state` at `point`. */
+  'object.observed': {
+    scope: 'knowledge',
+    run: (args, { state }) => {
+      const target = stringArg(args, 'target', 'object.observed');
+      const inspected = lookup(state.objects, target)?.inspected;
+      const observed = inspected && lookup(inspected, stringArg(args, 'point', 'object.observed'));
+      return observed !== undefined && observed === stringArg(args, 'state', 'object.observed');
+    },
+  },
+  /** Hidden truth: the object's variant, or the actual state at `point`. Truth context only. */
+  'object.actual': {
+    scope: 'truth',
+    run: (args, { state, content }) => {
+      const target = stringArg(args, 'target', 'object.actual');
+      const expected = stringArg(args, 'state', 'object.actual');
+      const variant = lookup(state.objects, target)?.variant;
+      if (variant === undefined) return false;
+      const point = lookup(args, 'point');
+      if (typeof point !== 'string') return variant === expected;
+      const object = lookup(content.objects, target);
+      const type = object && lookup(content.objectTypes, object.type);
+      const states = type && lookup(type.variants, variant);
+      return states !== undefined && lookup(states, point) === expected;
+    },
   },
 };
+
+/**
+ * Statically checks that a condition only uses checks allowed in `scope` (and only known ones).
+ * Used when loading content: a verb `when` or appearance rule may not peek at the truth.
+ */
+export function assertScope(
+  condition: Condition,
+  scope: EvaluationScope,
+  checks: CheckRegistry = coreChecks,
+): void {
+  if ('all' in condition) return condition.all.forEach((c) => assertScope(c, scope, checks));
+  if ('any' in condition) return condition.any.forEach((c) => assertScope(c, scope, checks));
+  if ('not' in condition) return assertScope(condition.not, scope, checks);
+  if ('check' in condition) {
+    const check = lookup(checks, condition.check);
+    if (!check) throw new ContentError(`Unknown check: ${condition.check}`);
+    if (check.scope === 'truth' && scope === 'knowledge') {
+      throw new ContentError(`Check ${condition.check} needs the truth context; not allowed here`);
+    }
+  }
+}
 
 /** Evaluates a condition against the state and the current attempt's event log. */
 export function evaluate(
@@ -77,9 +157,12 @@ export function evaluate(
   }
   if ('event' in condition) return evaluateEvent(condition, context.state.log.events);
   if ('check' in condition) {
-    const handler = lookup(checks, condition.check);
-    if (!handler) throw new ContentError(`Unknown check: ${condition.check}`);
-    return handler(condition.args ?? {}, context);
+    const check = lookup(checks, condition.check);
+    if (!check) throw new ContentError(`Unknown check: ${condition.check}`);
+    if (check.scope === 'truth' && context.scope === 'knowledge') {
+      throw new ContentError(`Check ${condition.check} needs the truth context`);
+    }
+    return check.run(condition.args ?? {}, context);
   }
   throw new ContentError(`Unknown condition: ${JSON.stringify(condition)}`);
 }
@@ -127,6 +210,12 @@ function compare(value: Scalar | undefined, comparison: Comparison): boolean {
   if ('lte' in comparison) return typeof value === 'number' && value <= comparison.lte;
   if ('in' in comparison) return value !== undefined && comparison.in.includes(value);
   throw new ContentError(`Condition without comparison operator: ${JSON.stringify(comparison)}`);
+}
+
+function stringArg(args: CheckArgs, key: string, check: string): string {
+  const value = lookup(args, key);
+  if (typeof value !== 'string') throw new ContentError(`${check} needs args.${key}`);
+  return value;
 }
 
 function isList(value: Scalar | readonly Scalar[]): value is readonly Scalar[] {
