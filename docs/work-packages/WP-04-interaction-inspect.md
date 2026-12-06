@@ -17,8 +17,7 @@ Der Spieler kann Weltobjekte ansprechen, untersuchen und mit Verben behandeln. D
 Inventar (WP-08), Anlagenansicht (WP-12).
 
 ## Akzeptanzkriterien
-- [ ] Ein neues untersuchbares Objekt entsteht nur durch YAML + Bild + Tiled-Objekt.
-  *Nachweis: eigener Commit, der die Kabelrolle hinzufügt und nur `content/`, `assets/` ändert.*
+- [x] Ein neues untersuchbares Objekt entsteht nur durch YAML + Bild + Tiled-Objekt. *(Nachweis: Commit `98f67b0` fügt die Kabelrolle hinzu und ändert nur `content/` und `assets/`)*
 - [x] Die Nahansicht zeigt keine Liste der Prüfstellen und keinen Hinweis auf «richtig/falsch». *(freier Prüf-Cursor, keine Hotspot-Elemente im DOM, neutrale Zustandstexte, Antwort auch im Gutzustand; Abdeckungsregel ≥ 75 %; E2E prüft das DOM)*
 - [x] Zustand einer Prüfstelle ist erst nach Prüfung im State (`inspected`) und im Journal. *(Core-Test und E2E; Wahrheit und Wissen getrennt, ADR-0013)*
 - [x] Vollständig mit Tastatur bedienbar. *(E2E: Laufen, E, Menü, Prüf-Cursor, Journal ohne Maus; Maus zusätzlich möglich)*
