@@ -1,0 +1,49 @@
+# Kabelrolle (zweites Beispielobjekt WP-04, Nachweis «nur YAML + Bild + Tiled-Objekt»).
+# Texte beschreiben nur Beobachtungen, keine Bewertung.
+id: cable_reel
+source: 'GAME_DESIGN.md §1 (Kabelrollen) und §3.1 (Kabel, Stecker)'
+validation: draft
+name: Kabelrolle
+world:
+  frame: 4
+  states:
+    - flag: tagged
+      frame: 5
+inspect:
+  image: cable_reel.png
+  area: [22, 22, 136, 76]
+  points:
+    - id: reel
+      label: Trommel
+      areas:
+        - [22, 22, 76, 76]
+      states:
+        ok:
+          text: 'Trommel ohne Risse, Gehäuse unbeschädigt.'
+    - id: cable
+      label: Kabel
+      areas:
+        - [96, 48, 36, 32]
+      states:
+        ok:
+          text: 'Mantel durchgehend unbeschädigt.'
+        damaged:
+          text: 'Der Mantel ist aufgescheuert, die Adern liegen frei.'
+          overlay: cable_reel.cable.damaged.png
+          finding: 'finding.{ref}.cable_damaged'
+    - id: plug
+      label: Stecker
+      areas:
+        - [130, 44, 28, 40]
+      states:
+        ok:
+          text: 'Gehäuse ganz, Stifte gerade.'
+variants:
+  ok: { reel: ok, cable: ok, plug: ok }
+  damaged_cable: { reel: ok, cable: damaged, plug: ok }
+default_variant: ok
+verbs:
+  - verb: tag
+    when: { fact: '{ref}.tagged', neq: true }
+    effects:
+      - { set: '{ref}.tagged', to: true }
