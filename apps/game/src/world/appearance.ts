@@ -39,9 +39,10 @@ export function entityAppearance(
   };
 }
 
-export type DayPhaseTints = Readonly<Record<DayPhase, number>>;
+/** Light colour per time of day (0xRRGGBB), a view setting (ASSET_STRATEGY.md §1). */
+export type DayPhaseLights = Readonly<Record<DayPhase, number>>;
 
-/** Multiply colour laid over the camera for the time of day (ASSET_STRATEGY.md §1). */
-export function dayPhaseTint(phase: DayPhase, tints: DayPhaseTints): number {
-  return tints[phase];
+/** Colour of the sun light for the core's day phase. */
+export function dayPhaseLight(phase: DayPhase, lights: DayPhaseLights): number {
+  return lights[phase];
 }

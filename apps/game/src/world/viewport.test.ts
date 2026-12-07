@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cameraBounds, computeViewport } from './viewport';
+import { computeViewport } from './viewport';
 
 describe('computeViewport', () => {
   it.each([
@@ -33,16 +33,5 @@ describe('computeViewport', () => {
     expect(Number.isInteger(Math.round(v.cssTop * dpr * 1e6) / 1e6)).toBe(true);
     expect(v.cssLeft + v.cssWidth).toBeLessThanOrEqual(w + 1e-9);
     expect(v.cssTop + v.cssHeight).toBeLessThanOrEqual(h + 1e-9);
-  });
-});
-
-describe('cameraBounds', () => {
-  it('centres a map smaller than the view on whole pixels', () => {
-    expect(cameraBounds(192, 144, 320, 180)).toEqual({ x: -64, y: -18, width: 320, height: 180 });
-    expect(cameraBounds(192, 144, 321, 181)).toEqual({ x: -64, y: -18, width: 321, height: 181 });
-  });
-
-  it('keeps the map as bounds when it is larger than the view', () => {
-    expect(cameraBounds(352, 96, 320, 180)).toEqual({ x: 0, y: -42, width: 352, height: 180 });
   });
 });

@@ -8,14 +8,26 @@ export interface Probe {
   entities: Record<string, { state: string; frame: number; visible: boolean }>;
   focus: string | null;
   fps: number;
-  zoom: number;
+  quality: string;
   transitioning: boolean;
+  roomRect: [number, number, number, number] | null;
+  canvas: [number, number, number, number];
+  pixelRatio: number;
+  memory: { geometries: number; textures: number };
+  shadows: boolean;
 }
+
+/**
+ * E2E runs on the quality level "leicht" (no real shadows) at the small viewport of the
+ * Playwright config: CI renders WebGL in software (WP-19).
+ */
+export const QUALITY = 'leicht';
+export const WORLD_URL = `/?debug&quality=${QUALITY}`;
 
 export const probe = (page: Page) => page.evaluate<Probe>('window.safevolt.world()');
 
-export async function openWorld(page: Page) {
-  await page.goto('/?debug');
+export async function openWorld(page: Page, url = WORLD_URL) {
+  await page.goto(url);
   await page.waitForFunction("window.safevolt?.world?.().room === 'room.office'");
 }
 

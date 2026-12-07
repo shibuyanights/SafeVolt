@@ -5,7 +5,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 ## Stand
 
 **Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 fertig (eingeschränkt, siehe T13). WP-01 offen. **Entscheid 2026-12-07:** Die Welt wird Low-Poly-3D mit Cel-Shading (Three.js) statt 2D-Pixel-Art (ADR-0015, ADR-0016); Umbau in WP-19 bis WP-23.
-**Nächster Schritt:** WP-19 (3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel). Reihenfolge danach: WP-20 → WP-21 → WP-22 → WP-05 → WP-08 → WP-07 → WP-09 → WP-10 → WP-23 → Playtest M3. Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4) – spätestens für WP-21 nötig.
+**Nächster Schritt:** WP-20 (Modelle und Kartenkonvention 3D). WP-19 umgesetzt; offen sind die Durchsicht der Tür-Screenshots durch den Auftraggeber (T16) und die E2E-Laufzeit in CI (T14). Reihenfolge danach: WP-21 → WP-22 → WP-05 → WP-08 → WP-07 → WP-09 → WP-10 → WP-23 → Playtest M3. Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4) – spätestens für WP-21 nötig.
 
 ## Meilensteine
 
@@ -13,7 +13,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
 | M1 | Walking Skeleton | erreicht (fps-Messung T4 offen) |
-| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt; Umbau 3D WP-19–22 geplant) |
+| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt; Umbau 3D: WP-19 umgesetzt, WP-20–22 offen) |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
 | M5 | Mission 03 | offen |
@@ -43,8 +43,8 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 16 | Lehrpersonen-Dashboard | offen | |
 | 17 | Grafik, Audio, UI-Feinschliff | offen | |
 | 18 | Playtests und Pilot | offen | |
-| 19 | 3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel | offen (nächstes) | |
-| 20 | Modelle und Kartenkonvention 3D | offen | |
+| 19 | 3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel | fertig bis auf Tür-Durchsicht (T16) und CI-Laufzeit (T14) | 2026-12-07 |
+| 20 | Modelle und Kartenkonvention 3D | offen (nächstes) | |
 | 21 | Figuren, NPCs und Qualitätsstufen | offen | |
 | 22 | Nahansichten aus 3D-Modellen | offen | |
 | 23 | Oberflächenstil | offen | |
@@ -75,7 +75,8 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
 | T13 | Schemas und Prüfregeln für Missionen, Dialoge, NPCs, Items, Gefahren (inkl. Tiled-`slot`), Installationen, Evidenzregeln, dynamische Ereignisse mit dem jeweiligen Arbeitspaket ergänzen; `--release` auf von Missionen referenzierte Dateien einschränken. | WP-05/07/08/09/11/12/14 |
-| T14 | Laufzeit der E2E-Suite in CI (Stufe «leicht», kleine Auflösung) nach WP-19 hier festhalten und beobachten. | WP-19 |
+| T14 | Laufzeit der E2E-Suite in CI (Stufe «leicht», kleine Auflösung) nach WP-19 hier festhalten und beobachten. Lokal (M1 Max, 2 Worker): 21 Tests in 30 s. CI: *folgt nach dem Push*. | WP-19 |
+| T16 | Tür-Screenshots (`docs/screenshots/wp-19/`) vom Auftraggeber durchsehen lassen; danach WP-19-Kriterium «Türen erkennbar» abhaken. | WP-19 |
 
 ## Validierungsstatus Fachinhalte
 
@@ -103,3 +104,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-07 | **Entscheid Darstellung:** Low-Poly-3D mit Cel-Shading (Three.js) statt 2D-Pixel-Art (Phaser). ADR-0015 ersetzt ADR-0002, ADR-0016 ersetzt ADR-0008. Vorgaben: Kamera fest, orthografisch, nur geneigt; Bewegung, Türhilfe und Fokus entlang der Kartenachsen; Kollision als reine Funktion; keine Umrisslinien; Qualitätsstufen «voll»/«leicht» mit automatischer Wahl; Fokus durch Aufhellen; Tiled bleibt Kartenquelle mit 3D-Konvention; Modelle nur CC0 mit Prüfung pro Modell, eigene Requisiten als `parts`-YAML; Nahansichten aus denselben Modellen. Planung: WP-19 (ersetzt WP-03) bis WP-23; CLAUDE.md, ASSET_STRATEGY, TECHNICAL_ARCHITECTURE §4, ROADMAP, WP-12, WP-17, README und VISION nachgeführt (Non-Goal präzisiert: keine freie Kamera, keine offene 3D-Welt). |
 | 2026-12-07 | T15 erledigt: TESTING_STRATEGY §8 (≥ 30 fps auf «leicht» am Referenzgerät), GAME_DESIGN §3.1 (Nahansicht aus 3D-Modellen) und §6 (Oberflächenstil gemäss WP-23) nachgeführt; Mechanik unverändert. Abhängigkeiten in den Paketdateien: WP-05 hängt von WP-21 ab, WP-08 von WP-22. WP-08 setzte Nahansicht-Bilder voraus und ist angepasst; WP-05 und WP-10 enthielten keine Phaser-, Scene- oder Pixel-Annahmen (WP-05 zusätzlich: NPC-Dateien aus WP-21, Ansprechen per Fokus und E). |
 | 2026-12-07 | Suche nach «2D», «top-down», «Kachelwelt», «Pixel», «Phaser» in `docs/` und `CLAUDE.md`: GAME_DESIGN §1 (Perspektive) angepasst; ADR-0001, ADR-0010 und ADR-0013 mit einem Nachtrag zur 3D-Ansicht versehen (Entscheide unverändert); WP-19 um die Umstellung der Lint-Sperre von `phaser` auf `three` ergänzt. Belassen: abgeschlossene Pakete (WP-00, WP-03), Meilenstein M0 in der ROADMAP (erreichter Stand), Protokoll, als «ersetzt» markierte ADRs, «Map-Pixel» als Koordinateneinheit. |
+| 2026-12-07 | **WP-19** umgesetzt: Three.js-Weltansicht (`apps/game/src/world3d/`) ersetzt Phaser (entfernt, auch aus dem Bundle). Feste Orthokamera, nur geneigt (50°); Bildausschnitt pro Raum. Reine, getestete Funktionen in `apps/game/src/world/`: Kollision (Fuss-Hitbox 10 × 6 px, Teilschritte, Property-Test), Raumhülle nach Wandregel (dünne Wandscheiben, Südwände abgeschnitten), Türen (Raumwechsel und Rückweisung), Bildausschnitt, Tastenzustand, Qualitätsstufe. Toon-Material, warme Palette, Tageszeit als Lichtfarbe, Fokus durch Aufhellen. Objekte und Möbel als Platzhalter-Blöcke bis WP-20. Ergänzungen des Auftraggebers umgesetzt: Meldung ohne WebGL, Freigabe beim Raumwechsel (E2E 20 Wechsel, Gegenprobe), Tasten-Reset bei Fokusverlust. 380 Unit-Tests, 21 E2E-Tests grün (lokal, Stufe «leicht», 640 × 360). Bundle 809 KB JS (221 KB gzip) statt ca. 1,6 MB mit Phaser. |
+| 2026-12-07 | Entscheide und Abweichungen WP-19: (1) Türen in Ost-/Westwänden stehen offen (Türblatt ausserhalb quer zur Wand): Bei nur geneigter Kamera verdeckt das höhere Wandstück südlich der Tür jede Lücke; erst so ist die Tür sichtbar. Südtüren als Stummel; alle Türen ausserhalb der Nordwand mit Schwelle und Matte (Vorgabe). (2) Der Kartenleser liefert die Kachel-Raster (`RoomMap.tiles`) statt rohes Tiled-JSON und prüft 16-px-Kacheln. (3) Rückweisung durch den Core nur als Unit-Test prüfbar (gültiger Content löst sie nie aus). (4) Neuer UI-Text `ui.webgl_unavailable`. (5) Neue ESLint-Sperre für `apps/game/src/world/**` (kein Three.js, React, DOM). (6) Wandhöhe 2,2, Türhöhe 1,8 Einheiten; Sonne steiler, damit Seitenwände keinen breiten Schatten in den Raum werfen. (7) Die Darstellung des Schlosses an der verriegelten Tür ist nur in der Probe sichtbar, im Bild ab WP-20. |

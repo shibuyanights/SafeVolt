@@ -12,6 +12,7 @@ export const Texts = z.strictObject({
     journal_findings: Text,
     journal_empty: Text,
     journal_hint: Text,
+    webgl_unavailable: Text,
   }),
 });
 export type Texts = z.infer<typeof Texts>;

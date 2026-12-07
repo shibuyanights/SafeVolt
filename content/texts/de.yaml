@@ -12,3 +12,4 @@ ui:
   journal_findings: Befunde
   journal_empty: 'Noch nichts geprüft.'
   journal_hint: 'J oder Esc: schliessen'
+  webgl_unavailable: 'Die Spielwelt braucht 3D-Grafik (WebGL 2), und dieser Browser kann sie gerade nicht darstellen. Bitte einen aktuellen Browser verwenden oder die Hardwarebeschleunigung in den Browser-Einstellungen einschalten.'

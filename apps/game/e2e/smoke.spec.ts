@@ -7,7 +7,7 @@ test('game page loads with canvas and DOM overlay', async ({ page }) => {
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/?quality=leicht');
 
   await expect(page.locator('#game canvas')).toBeVisible();
   await expect(page.getByTestId('overlay-root')).toBeVisible();

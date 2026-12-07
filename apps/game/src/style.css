@@ -12,12 +12,13 @@ body {
 }
 
 /*
- * DOM overlay above the canvas. Position and size are set from script to match the canvas
- * exactly (see fitToWindow); --pixel-scale is CSS pixels per game pixel.
+ * DOM overlay above the 3D canvas, covering the window. --pixel-scale (CSS pixels per
+ * game pixel) is set from script until the UI style of WP-23.
  * Transparent to input except where a component opts in.
  */
 #overlay {
   position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
@@ -75,6 +76,17 @@ body {
 
 .panel .panel-hint {
   margin-top: calc(var(--pixel-scale) * 2px);
+}
+
+.notice {
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pixel-scale) * 200px);
+  transform: translate(-50%, -50%);
+}
+
+.notice p {
+  white-space: normal;
 }
 
 .journal li {

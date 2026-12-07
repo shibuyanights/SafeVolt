@@ -1,10 +1,12 @@
 import { createEngine } from '@safevolt/core';
 import { loadGameContent } from './content';
 import { debugCommands, debugEnabledHere, installDebugHandle } from './debug';
-import { fitToWindow, startGame } from './game';
 import { mountOverlay } from './overlay/mount';
 import { LocalStorageAdapter } from './persistence/LocalStorageAdapter';
 import { openSession } from './session';
+import { computeViewport } from './world/viewport';
+import { parseQuality } from './world/quality';
+import { WebGLUnavailableError, WorldView } from './world3d/WorldView';
 
 function requireElement(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -12,6 +14,22 @@ function requireElement(id: string): HTMLElement {
     throw new Error(`Missing #${id} element in index.html`);
   }
   return element;
+}
+
+/** The overlay covers the window; its pixel scale stays until the UI style of WP-23. */
+function fitOverlay(overlay: HTMLElement, minView: { width: number; height: number }): void {
+  const apply = () => {
+    const { zoom } = computeViewport(
+      window.innerWidth,
+      window.innerHeight,
+      window.devicePixelRatio,
+      minView.width,
+      minView.height,
+    );
+    overlay.style.setProperty('--pixel-scale', String(zoom));
+  };
+  apply();
+  window.addEventListener('resize', apply);
 }
 
 async function boot(): Promise<void> {
@@ -30,10 +48,21 @@ async function boot(): Promise<void> {
   });
 
   const overlay = requireElement('overlay');
-  const view = startGame(requireElement('game'), store, game.world, game.content);
-  fitToWindow(view.game, overlay, game.world);
+  fitOverlay(overlay, game.world.minView);
+  let view: WorldView;
+  try {
+    view = new WorldView(requireElement('game'), store, game.world, game.content, {
+      quality: parseQuality(new URLSearchParams(window.location.search).get('quality')),
+    });
+  } catch (error) {
+    if (!(error instanceof WebGLUnavailableError)) throw error;
+    console.warn('SafeVolt: no WebGL', error.message);
+    mountOverlay(overlay, store, game, 'webgl_unavailable');
+    return;
+  }
+  view.start();
   mountOverlay(overlay, store, game);
-  if (debug) installDebugHandle(store, () => view.world.probe());
+  if (debug) installDebugHandle(store, () => view.probe());
 }
 
 boot().catch((error: unknown) => {

@@ -45,27 +45,3 @@ export function computeViewport(
     cssHeight: (height * deviceZoom) / dpr,
   };
 }
-
-export interface Bounds {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-/**
- * Camera bounds for a map. Phaser pins a map smaller than the view to the top-left;
- * widening the bounds symmetrically centres it (on whole pixels).
- */
-export function cameraBounds(
-  mapWidth: number,
-  mapHeight: number,
-  viewWidth: number,
-  viewHeight: number,
-): Bounds {
-  const axis = (map: number, view: number) =>
-    map >= view ? { start: 0, size: map } : { start: -Math.floor((view - map) / 2), size: view };
-  const x = axis(mapWidth, viewWidth);
-  const y = axis(mapHeight, viewHeight);
-  return { x: x.start, y: y.start, width: x.size, height: y.size };
-}

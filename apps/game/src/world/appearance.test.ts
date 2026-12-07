@@ -2,7 +2,7 @@ import { createEngine, createInitialState, type GameState } from '@safevolt/core
 import { describe, expect, it } from 'vitest';
 import { loadGameContent } from '../content';
 import { debugCommands } from '../debug';
-import { dayPhaseTint, entityAppearance } from './appearance';
+import { dayPhaseLight, entityAppearance } from './appearance';
 
 const game = loadGameContent();
 const engine = createEngine({ commands: debugCommands });
@@ -65,8 +65,8 @@ describe('entityAppearance', () => {
   });
 });
 
-it('dayPhaseTint maps the core day phase to a colour', () => {
+it('dayPhaseLight maps the core day phase to a light colour', () => {
   const tints = { morning: 1, noon: 2, evening: 3 };
-  expect(dayPhaseTint('morning', tints)).toBe(1);
-  expect(dayPhaseTint('evening', tints)).toBe(3);
+  expect(dayPhaseLight('morning', tints)).toBe(1);
+  expect(dayPhaseLight('evening', tints)).toBe(3);
 });

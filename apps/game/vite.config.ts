@@ -19,7 +19,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    // Phaser alone is ~1.2 MB minified; the bundle budget is < 15 MB (TESTING_STRATEGY §8).
-    chunkSizeWarningLimit: 2000,
+    // Three.js is ~0.7 MB minified; the bundle budget is < 15 MB (TESTING_STRATEGY §8).
+    chunkSizeWarningLimit: 1500,
   },
 });

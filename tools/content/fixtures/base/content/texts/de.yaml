@@ -12,3 +12,4 @@ ui:
   journal_findings: Befunde
   journal_empty: 'Noch nichts geprüft.'
   journal_hint: 'J oder Esc: schliessen'
+  webgl_unavailable: 'Keine 3D-Grafik verfügbar.'

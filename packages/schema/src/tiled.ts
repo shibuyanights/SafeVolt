@@ -1,13 +1,16 @@
 /**
  * Reads a Tiled JSON map according to the project convention (assets/maps/README.md).
- * Pure: no Phaser. Phaser renders the tile layers itself; everything with meaning
- * (spawns, doors, entities, slots) comes from here. Checked by `pnpm content:check`,
+ * Pure: no rendering. The tile layers are passed on as plain id grids (the 3D view builds
+ * floor, walls and collision from them); everything with meaning (spawns, doors,
+ * entities, slots) comes from here. Checked by `pnpm content:check`,
  * read at build time into the content bundle.
  */
 
 export const TILE_LAYERS = ['ground', 'walls', 'decor', 'collision'] as const;
 export const OBJECT_LAYER = 'entities';
 export const DEFAULT_SPAWN = 'default';
+/** Tile size in pixels; the view and the collision rely on it. */
+export const TILE_SIZE = 16;
 
 export interface Rect {
   readonly x: number;
@@ -34,6 +37,17 @@ export interface Entity extends Rect {
   readonly type: string;
 }
 
+/** The tile layers as row-major id grids (0 = empty), `width × height` tiles. */
+export interface TileLayers {
+  readonly width: number;
+  readonly height: number;
+  readonly tileSize: number;
+  readonly ground: readonly number[];
+  readonly walls: readonly number[];
+  readonly decor: readonly number[];
+  readonly collision: readonly number[];
+}
+
 export interface Slot extends Rect {
   readonly slot: string;
 }
@@ -46,6 +60,7 @@ export interface RoomMap {
   readonly doors: readonly Door[];
   readonly entities: readonly Entity[];
   readonly slots: readonly Slot[];
+  readonly tiles: TileLayers;
 }
 
 export class MapError extends Error {
@@ -124,6 +139,28 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
   }
   if (!spawns[DEFAULT_SPAWN]) problems.push(`spawn "${DEFAULT_SPAWN}" missing`);
 
+  const width = num(map['width']);
+  const height = num(map['height']);
+  const grid = (name: (typeof TILE_LAYERS)[number]) => {
+    const layer = layerNamed(name);
+    const data = layer?.['data'];
+    const ids = Array.isArray(data) ? data.map((id) => (typeof id === 'number' ? id : 0)) : [];
+    if (layer && ids.length !== width * height)
+      problems.push(`tile layer "${name}" must have ${width * height} tiles`);
+    return ids;
+  };
+  if (num(map['tilewidth']) !== TILE_SIZE || num(map['tileheight']) !== TILE_SIZE)
+    problems.push(`tiles must be ${TILE_SIZE} × ${TILE_SIZE} px`);
+  const tiles: TileLayers = {
+    width,
+    height,
+    tileSize: num(map['tilewidth']),
+    ground: grid('ground'),
+    walls: grid('walls'),
+    decor: grid('decor'),
+    collision: grid('collision'),
+  };
+
   if (problems.length > 0 || typeof room !== 'string') return { map: null, problems };
   const roomMap: RoomMap = {
     room,
@@ -133,6 +170,7 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
     doors,
     entities,
     slots,
+    tiles,
   };
   return { map: roomMap, problems };
 }

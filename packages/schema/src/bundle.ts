@@ -42,8 +42,6 @@ export interface ObjectView {
 export interface RoomBundle {
   readonly name: string;
   readonly map: RoomMap;
-  /** Raw Tiled JSON, for Phaser's tilemap loader. */
-  readonly tiled: unknown;
 }
 
 export interface ContentBundle {

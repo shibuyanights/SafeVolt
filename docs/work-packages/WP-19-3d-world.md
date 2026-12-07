@@ -52,6 +52,12 @@ Der Core bleibt unverändert. Objekte und Möbel sind in diesem Paket noch einfa
   - **In CI:** Stufe «leicht» und kleine Auflösung (z. B. 640 × 360).
   - Pixel-Schärfe-Tests (ganzzahliger Zoom) werden durch Bildausschnitt-Tests ersetzt.
 
+- **Ergänzungen des Auftraggebers (vor der Umsetzung):**
+  - Lässt sich kein WebGL-Kontext erzeugen, erscheint eine verständliche Meldung im Overlay statt einer leeren Seite.
+  - Beim Raumwechsel werden Geometrien, Materialien und Texturen des alten Raums freigegeben; die Zahlen aus `renderer.info` stehen in der Debug-Probe.
+  - Verliert das Fenster den Fokus oder wird der Tab verborgen, werden alle gedrückten Tasten zurückgesetzt.
+  - Türmarken für **alle** Türen ausserhalb der Nordwand, nicht nur in abgeschnittenen Wänden.
+
 ## Nicht im Umfang
 - Modelle, Möbel und Kartenkonvention 3D (WP-20).
 - Figurenmodelle, NPCs, Schattenfleck, automatische Qualitätswahl, Messung auf dem Referenzgerät (WP-21).
@@ -59,16 +65,20 @@ Der Core bleibt unverändert. Objekte und Möbel sind in diesem Paket noch einfa
 - Kamerasteuerung.
 
 ## Akzeptanzkriterien
-- [ ] **Räume und Türen:** Büro, Korridor und Lager sind begehbar; Türen funktionieren in beide Richtungen; eine vom Core abgelehnte Tür führt zurück in den Raum.
-- [ ] **Kollision:** kein Durchlaufen von Kollisionskacheln, kein Hängenbleiben an Türkanten. Gegenprobe: ohne Türhilfe scheitert der Türkantentest.
+- [x] **Räume und Türen:** Büro, Korridor und Lager sind begehbar; Türen funktionieren in beide Richtungen; eine vom Core abgelehnte Tür führt zurück in den Raum. *(E2E `world.spec.ts`; Rückweisung als Unit-Test `world/doors.test.ts` mit Test-Store, weil der Core `enter_room` bei gültigem Content nie ablehnt)*
+- [x] **Kollision:** kein Durchlaufen von Kollisionskacheln, kein Hängenbleiben an Türkanten. Gegenprobe: ohne Türhilfe scheitert der Türkantentest. *(Unit- und Property-Tests `world/collision.test.ts` inkl. Gegenprobe; E2E Wand- und Türkantentest)*
 - [ ] **Türen erkennbar:**
   - Jede Tür ist ohne Ausprobieren als Tür erkennbar, auch in abgeschnittenen Wänden.
   - Nachweis: Screenshot jeder Tür in `docs/`, vom Auftraggeber durchgesehen.
-- [ ] **Interaktion:** Leiter und Kabelrolle sind fokussierbar (Aufhellung); E öffnet das Verb-Menü; Nahansicht und Journal funktionieren wie bisher.
-- [ ] **Darstellungszustand:** Ein Fakt (`door.storage.locked = true`) ändert den gemeldeten Zustand der Tür ohne Code für diesen Einzelfall.
-- [ ] **Bildausschnitt:** Der ganze Raum ist bei 4 Fenstergrössen sichtbar, auch nach Grössenänderung zur Laufzeit; das Overlay deckt das Fenster.
-- [ ] **Abhängigkeiten:** `phaser` ist nicht mehr installiert und nicht im Bundle.
-- [ ] **Architektur:** Die Kollision importiert weder Three.js noch DOM-APIs (ESLint-Sperre wie beim Core).
+  - *Screenshots: `docs/screenshots/wp-19/doors.png` (alle vier Türen) und je Raum `office|corridor|storage-voll|leicht.png`. Durchsicht durch den Auftraggeber offen.*
+- [x] **Interaktion:** Leiter und Kabelrolle sind fokussierbar (Aufhellung); E öffnet das Verb-Menü; Nahansicht und Journal funktionieren wie bisher. *(E2E `interact.spec.ts` unverändert grün; Aufhellung im Browser geprüft)*
+- [x] **Darstellungszustand:** Ein Fakt (`door.storage.locked = true`) ändert den gemeldeten Zustand der Tür ohne Code für diesen Einzelfall. *(E2E)*
+- [x] **Bildausschnitt:** Der ganze Raum ist bei 4 Fenstergrössen sichtbar, auch nach Grössenänderung zur Laufzeit; das Overlay deckt das Fenster. *(E2E über `roomRect` der Probe, alle drei Räume nach Grössenänderung; Unit-Tests `world/framing.test.ts`; Pixelverhältnis höchstens 2 per E2E)*
+- [x] **Abhängigkeiten:** `phaser` ist nicht mehr installiert und nicht im Bundle.
+- [x] **Architektur:** Die Kollision importiert weder Three.js noch DOM-APIs (ESLint-Sperre wie beim Core). *(Sperre für `apps/game/src/world/**`, geprüft in `tools/lint/core-boundary.test.ts`)*
+- [x] **WebGL fehlt:** Meldung im Overlay statt leerer Seite. *(E2E: Kontext-Erzeugung scheitert → Meldung sichtbar, keine Seitenfehler)*
+- [x] **Freigabe:** Nach 20 Raumwechseln ist die Zahl der Geometrien und Texturen nicht gewachsen. *(E2E; Gegenprobe ohne Freigabe: 38 → 278 Geometrien)*
+- [x] **Tasten:** Fokusverlust oder verborgener Tab setzt alle gedrückten Tasten zurück. *(Unit-Test `world/keys.test.ts`)*
 - [ ] **Tests:** Alle E2E-Tests sind grün, in CI auf der Stufe «leicht» mit kleiner Auflösung. Die Laufzeit der E2E-Suite in CI steht in `PROGRESS.md`.
 
 ## Tests

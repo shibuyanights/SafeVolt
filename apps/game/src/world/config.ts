@@ -1,15 +1,44 @@
 import type { ObjectView, RoomBundle } from '@safevolt/schema';
-import type { DayPhaseTints } from './appearance';
+import type { DayPhaseLights } from './appearance';
 
-/** View settings of the world. */
+/** Named colours of the world (0xRRGGBB). Signal colours only for safety (ADR-0016). */
+export interface Palette {
+  readonly background: number;
+  readonly floor: number;
+  readonly floorAlt: number;
+  readonly floorLine: number;
+  readonly wallFace: number;
+  readonly wallCap: number;
+  readonly door: number;
+  readonly threshold: number;
+  readonly floorMark: number;
+  readonly block: number;
+  readonly decor: number;
+  readonly player: number;
+  readonly playerFace: number;
+  readonly focus: number;
+  readonly sky: number;
+  readonly ground: number;
+}
+
+/** View settings of the world (art direction, feel) – not content. */
 export interface WorldConfig {
-  readonly textures: { readonly tiles: string; readonly objects: string; readonly player: string };
-  /** Name of the embedded tileset in the Tiled maps. */
-  readonly tilesetName: string;
-  readonly dayPhaseTints: DayPhaseTints;
-  /** Pixels per second. */
+  readonly palette: Palette;
+  readonly dayPhaseLights: DayPhaseLights;
+  /** Map pixels per second. */
   readonly playerSpeed: number;
-  /** Smallest visible game area; integer zoom is chosen so at least this much is visible. */
+  /** Camera pitch above the floor in degrees; the camera is never turned (ADR-0015). */
+  readonly cameraPitch: number;
+  /** Heights and thickness in tiles (1 tile = 1 world unit). */
+  readonly walls: {
+    readonly height: number;
+    readonly cutHeight: number;
+    readonly thickness: number;
+    readonly doorHeight: number;
+  };
+  /** Room change fade, each direction. */
+  readonly fadeMs: number;
+  /** Smallest game area of the DOM overlay (its pixel scale, until WP-23). */
   readonly minView: { readonly width: number; readonly height: number };
 }
 

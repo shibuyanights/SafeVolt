@@ -18,8 +18,17 @@ export interface WorldProbe {
   readonly entities: Readonly<Record<string, { state: string; frame: number; visible: boolean }>>;
   readonly focus: string | null;
   readonly fps: number;
-  readonly zoom: number;
+  /** Quality level of the 3D view (`voll` | `leicht`). */
+  readonly quality: string;
   readonly transitioning: boolean;
+  /** The room box on screen in CSS px: [left, top, right, bottom]. */
+  readonly roomRect: readonly [number, number, number, number] | null;
+  /** Canvas size: CSS width, CSS height, buffer width, buffer height. */
+  readonly canvas: readonly [number, number, number, number];
+  readonly pixelRatio: number;
+  /** GPU resources alive (renderer.info.memory): must not grow across room changes. */
+  readonly memory: { readonly geometries: number; readonly textures: number };
+  readonly shadows: boolean;
 }
 
 export interface DebugHandle {

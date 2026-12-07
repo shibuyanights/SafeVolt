@@ -1,6 +1,6 @@
 # Maps (Tiled)
 
-Eine Map pro Raum, Tiled-JSON (Format 1.10), orthogonal, 16 × 16 px Kacheln. Die Maps enthalten keine Logik: Sie sagen, *wo* etwas ist, nicht *was* es tut.
+Eine Map pro Raum, Tiled-JSON (Format 1.10), orthogonal, 16 × 16 px Kacheln (von `content:check` geprüft). Die Maps enthalten keine Logik: Sie sagen, *wo* etwas ist, nicht *was* es tut.
 
 ## Konvention
 
@@ -34,6 +34,23 @@ Jedes Objekt hat mindestens eine dieser Properties (sonst ist es ein Fehler):
 | `slot` | Rechteck | Gefahren-Slot (WP-11). Wird gelesen, aber noch nicht dargestellt. |
 
 Eine Tür, deren Zustand sichtbar sein soll, trägt `door_to` **und** `ref`. Dieselbe physische Tür hat auf beiden Seiten dieselbe `ref`.
+
+## Darstellung in 3D (WP-19, ADR-0015)
+
+Die Maps werden als 3D-Raum dargestellt (1 Kachel = 1 Einheit, Kamera fest, nur geneigt, Blick nach Norden). Was daraus entsteht, ist eine reine Funktion (`apps/game/src/world/roomShell.ts`):
+
+| Was | Regel |
+|---|---|
+| Boden | jede Kachel in `ground`, die keine Wand ist |
+| Wand | eine dünne Wandscheibe an jeder Kante einer `walls`-Kachel, die an Boden grenzt. Zwei Kacheln dicke Draufsicht-Wände (Oberkante + Front) ergeben so eine einzige Scheibe. Ecken schliessen sich. |
+| abgeschnittene Wand | eine Wandscheibe, deren Kachel **nördlich** an Boden grenzt (sie steht zwischen Kamera und Raum), ist niedrig abgeschnitten |
+| Türkachel | die Kachel unter einem `door_to`-Objekt zählt für die Wandregel weder als Boden noch als Wand: Die Tür schliesst die Lücke in der Wandlinie |
+| Tür in der Nordwand | geschlossenes Türblatt in der Wandlinie, Sturz bis zur Wandoberkante |
+| Tür in der Südwand | Türblatt als Stummel wie die abgeschnittene Wand, dazu Schwelle auf der Türkachel und Bodenmarkierung (Matte) auf der Kachel davor im Raum |
+| Tür in Ost-/Westwand | Die Kamera sieht diese Wände von der Kante; die Tür steht deshalb **offen**: Türblatt ausserhalb des Raums quer zur Wand, dazu Schwelle und Bodenmarkierung |
+| `decor` | Platzhalter-Blöcke, bis WP-20 Möbel als Objekte mit Modell-Referenz einführt |
+| `ref`-Objekte | Platzhalter-Blöcke; Türen mit `ref` werden durch ihr Türblatt dargestellt |
+| `collision` | unverändert: jede Kachel ist fest; der Kartenrand ist fest |
 
 ## Prüfung
 

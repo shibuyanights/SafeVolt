@@ -10,7 +10,11 @@ const officeMap: unknown = JSON.parse(
 
 type Prop = { name: string; type: string; value: string | boolean };
 const prop = (name: string, value: string): Prop => ({ name, type: 'string', value });
-const tileLayer = (name: string) => ({ name, type: 'tilelayer', data: [] });
+const tileLayer = (name: string, tiles = 12) => ({
+  name,
+  type: 'tilelayer',
+  data: Array<number>(tiles).fill(0),
+});
 
 function mapWith(objects: unknown[], overrides: Record<string, unknown> = {}) {
   return {
@@ -46,6 +50,9 @@ describe('parseRoomMap', () => {
     expect(map.room).toBe('room.office');
     expect(map.widthPx).toBe(12 * 16);
     expect(map.heightPx).toBe(9 * 16);
+    expect(map.tiles).toMatchObject({ width: 12, height: 9, tileSize: 16 });
+    expect(map.tiles.collision).toHaveLength(12 * 9);
+    expect(map.tiles.walls.slice(0, 12).every((id) => id > 0)).toBe(true);
     expect(Object.keys(map.spawns).sort()).toEqual(['default', 'room.corridor']);
     expect(map.doors).toEqual([
       {
@@ -96,6 +103,20 @@ describe('parseRoomMap', () => {
       /"walls" missing/,
     ],
     ['missing default spawn', mapWith([spawn('side')]), /"default" missing/],
+    [
+      'a tile layer of the wrong size',
+      mapWith([spawn('default')], {
+        layers: [
+          tileLayer('ground', 11),
+          tileLayer('walls'),
+          tileLayer('decor'),
+          tileLayer('collision'),
+          { name: 'entities', type: 'objectgroup', objects: [] },
+        ],
+      }),
+      /"ground" must have 12 tiles/,
+    ],
+    ['tiles other than 16 px', mapWith([spawn('default')], { tilewidth: 32 }), /16 × 16 px/],
     ['duplicate spawn', mapWith([spawn('default'), spawn('default')]), /defined twice/],
     [
       'object without convention',

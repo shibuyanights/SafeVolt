@@ -5,7 +5,9 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 const CORE_VIEW_MESSAGE =
-  'packages/core is a headless, deterministic reducer: no Phaser, React, DOM or Node imports (ADR-0001).';
+  'packages/core is a headless, deterministic reducer: no Three.js, React, DOM or Node imports (ADR-0001).';
+const WORLD_PURE_MESSAGE =
+  'apps/game/src/world holds pure functions (collision, movement, focus, framing): no Three.js, React or DOM (ADR-0015).';
 const CORE_DETERMINISM_MESSAGE =
   'packages/core must be deterministic: use the seeded RNG / clock from the state (CLAUDE.md).';
 const CORE_DEPENDENCY_MESSAGE =
@@ -13,13 +15,13 @@ const CORE_DEPENDENCY_MESSAGE =
 
 const coreViewRestrictions = {
   paths: [
-    { name: 'phaser', message: CORE_VIEW_MESSAGE },
+    { name: 'three', message: CORE_VIEW_MESSAGE },
     { name: 'react', message: CORE_VIEW_MESSAGE },
     { name: 'react-dom', message: CORE_VIEW_MESSAGE },
   ],
   patterns: [
     {
-      group: ['phaser/*', 'react/*', 'react-dom/*', 'node:*'],
+      group: ['three/*', 'react/*', 'react-dom/*', 'node:*'],
       message: CORE_VIEW_MESSAGE,
     },
   ],
@@ -59,7 +61,7 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
-  // Browser views (Phaser scenes, React overlay).
+  // Browser views (3D world view, React overlay).
   {
     files: ['apps/game/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat['recommended-latest']],
@@ -103,6 +105,39 @@ export default defineConfig(
             },
           ],
         },
+      ],
+    },
+  },
+
+  // Pure world functions of the view: no rendering library, no DOM (ADR-0015, WP-19).
+  {
+    files: ['apps/game/src/world/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['three', 'react', 'react-dom'].map((name) => ({
+            name,
+            message: WORLD_PURE_MESSAGE,
+          })),
+          patterns: [{ group: ['three/*', 'react/*', 'react-dom/*'], message: WORLD_PURE_MESSAGE }],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'requestAnimationFrame',
+          'cancelAnimationFrame',
+          'performance',
+          'HTMLElement',
+          'HTMLCanvasElement',
+          'KeyboardEvent',
+        ].map((name) => ({ name, message: WORLD_PURE_MESSAGE })),
       ],
     },
   },

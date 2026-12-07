@@ -185,7 +185,7 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
         return;
       }
       maps.set(room.id, map);
-      roomBundles[room.id] = { name: room.name, map, tiled };
+      roomBundles[room.id] = { name: room.name, map };
       for (const entity of map.entities) {
         if (!objectTypes[entity.type]) {
           if (declaredTypes.includes(entity.type)) continue; // reported in its own file
