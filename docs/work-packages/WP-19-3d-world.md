@@ -12,7 +12,8 @@ Der Core bleibt unverändert. Objekte und Möbel sind in diesem Paket noch einfa
 ## Umfang
 - **Ansicht** (`apps/game/src/world3d/` o. ä.):
   - Three.js-Renderer, Szene, Bildschleife;
-  - `BootScene`/`WorldScene` und die Abhängigkeit `phaser` werden entfernt.
+  - `BootScene`/`WorldScene` und die Abhängigkeit `phaser` werden entfernt, ebenso der Phaser-Eintrag in `pnpm-workspace.yaml`.
+  - Die ESLint-Sperre für `packages/core` und für `apps/game/src/world/` erfasst `three` statt `phaser`; der Grenztest (`tools/lint/core-boundary.test.ts`) prüft einen `three`-Import (ADR-0010, Nachtrag).
   - Der Code wird sauber neu geschrieben; der Spike dient nur als Referenz.
 - **Kamera:** fest, orthografisch, **nur geneigt** (keine seitliche Drehung), Neigung als Darstellungseinstellung.
   - Bildausschnitt pro Raum so, dass der ganze Raum sichtbar ist.

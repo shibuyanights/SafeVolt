@@ -32,3 +32,7 @@ WP-00 legt Workspace, Typprüfung, Lint, Tests und CI fest. Das Projekt wird von
 - **Turborepo / Nx:** Caching und Task-Graph lohnen sich erst bei vielen Paketen. Verworfen (CLAUDE.md: nichts «auf Vorrat»).
 - **TypeScript 7 (nativ) nur für `tsc`, TS 6 für ESLint:** zwei Compiler mit potenziell abweichenden Diagnosen. Verworfen.
 - **Nur ESLint für die Core-Grenze:** fängt globale DOM-Zugriffe (`window.…`) nicht zuverlässig ab. Darum zusätzlich die `lib`-Einschränkung.
+
+## Nachtrag 2026-12-07: Core-Grenze nach dem Wechsel auf Three.js (ADR-0015)
+
+Mit WP-19 wird Phaser entfernt. Entscheid 3 gilt dann sinngemäss: Die ESLint-Sperre für `packages/core/**` erfasst `three` (inkl. Unterpfade) statt `phaser`, `tools/lint/core-boundary.test.ts` prüft einen absichtlichen `three`-Import. Dieselbe Sperre gilt für die reinen Funktionen der View (`apps/game/src/world/`). Die pnpm-Berechtigung zu den Phaser-«Skills» (Entscheid 7) entfällt mit der Abhängigkeit.

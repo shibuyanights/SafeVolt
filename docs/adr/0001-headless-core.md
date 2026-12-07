@@ -29,3 +29,7 @@ Kontinuierliches (Position pro Frame, Kollision, Animation) bleibt in Phaser und
 - **Logik in Phaser-Scenes:** schnellster Start, aber nicht testbar und nicht wiederverwendbar. Verworfen.
 - **ECS (bitECS o. Ä.):** löst ein Performance-Problem, das ein Spiel mit < 200 Entitäten nicht hat. Verworfen.
 - **State-Library (Redux, XState):** Der Reducer ist klein genug für eine eigene Implementierung; XState für Quests würde Missionen an ein Bibliotheksformat binden. Verworfen, neu bewerten falls Statecharts nötig werden.
+
+## Nachtrag 2026-12-07: View ist Three.js (ADR-0015)
+
+Wo oben Phaser steht, gilt seit ADR-0015 die 3D-Ansicht (Three.js). Der Entscheid bleibt unverändert: Der Core importiert weder Three.js noch React noch DOM-APIs. Kontinuierliches (Position pro Frame, Kollision, Animation) liegt in der View. Kollision und Bewegung sind dort reine Funktionen ohne Three.js- und DOM-Import (`apps/game/src/world/`). Die 3D-Ansicht liest den Zustand ihrer Objekte bei jedem State-Wechsel neu aus dem Core.

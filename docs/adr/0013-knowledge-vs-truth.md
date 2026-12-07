@@ -31,3 +31,7 @@ Mit WP-04 bekommen Weltobjekte einen verborgenen Zustand (Variante, z. B. «geri
 - **Variante als Fakt (`<ref>.variant`):** einfach, aber jede Bedingung könnte sie lesen – Hinweise wären nur per Disziplin vermeidbar. Verworfen.
 - **Variante ausserhalb des States:** Gates und Evidenzregeln bräuchten eine zweite Datenquelle; Replay und Snapshot würden unvollständig. Verworfen.
 - **Tab-Navigation über Prüfstellen:** tastaturfreundlich, verrät aber Anzahl und Ort der Stellen (eine versteckte Liste). Verworfen zugunsten des freien Cursors.
+
+## Nachtrag 2026-12-07 (ADR-0015, ADR-0016)
+
+In Entscheid 4 steht für die View jetzt die 3D-Ansicht (Three.js) statt Phaser. Die Trennung gilt unverändert auch für die 3D-Darstellung: Die Welt zeigt Modellteile nur im Kontext knowledge, Defektteile erscheinen nur in der Nahansicht (WP-20, WP-22).

@@ -4,7 +4,7 @@
 
 Du beginnst deine Lehre bei der **Voltwerk AG**, einem Elektroinstallationsbetrieb mit rund zwölf Mitarbeitenden. Der Betrieb ist nicht vorbildlich und nicht katastrophal – er ist normal: Termindruck, ein voller Lagerraum, ein Monteur, der «das schon immer so gemacht» hat.
 
-**Perspektive:** 2D top-down, Kachelwelt, direkte Steuerung (WASD/Pfeile), eine Interaktionstaste (E), Inventar (I), Journal (J).
+**Perspektive:** 3D, feste Kamera schräg von oben, abgeschlossene Räume, direkte Steuerung (WASD/Pfeile), eine Interaktionstaste (E), Inventar (I), Journal (J).
 
 ### Figuren (MVP)
 
