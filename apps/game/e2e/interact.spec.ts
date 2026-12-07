@@ -9,11 +9,33 @@ const inspected = (page: Page) =>
     "window.safevolt.getState().objects['ladder.storage_1'].inspected",
   );
 
-/** Moves the magnifier with a held key for `ms`. */
-async function nudge(page: Page, key: string, ms: number) {
-  await page.keyboard.down(key);
-  await page.waitForTimeout(ms);
-  await page.keyboard.up(key);
+/** Magnifier centre in illustration pixels, read from the DOM. */
+const magnifier = (page: Page) =>
+  page.evaluate<{ x: number; y: number }>(`(() => {
+    const image = document.querySelector('[data-testid="closeup-image"]');
+    const img = image.querySelector('img');
+    const box = image.getBoundingClientRect();
+    const cursor = document.querySelector('[data-testid="closeup-cursor"]').getBoundingClientRect();
+    const scale = box.width / img.naturalWidth;
+    return { x: (cursor.left - box.left) / scale + 4, y: (cursor.top - box.top) / scale + 4 };
+  })()`);
+
+/**
+ * Moves the magnifier with the keyboard until it is within `tolerance` illustration px
+ * of `target` on one axis. Position-driven, not time-driven: in CI the 3D world behind the
+ * close-up renders in software, the frame rate drops and a timed key press moves less.
+ */
+async function moveMagnifier(page: Page, axis: 'x' | 'y', target: number, tolerance = 3) {
+  const [less, more] = axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const distance = target - (await magnifier(page))[axis];
+    if (Math.abs(distance) <= tolerance) return;
+    const key = distance > 0 ? more : less;
+    await page.keyboard.down(key);
+    await page.waitForTimeout(Math.min(400, Math.abs(distance) * 8));
+    await page.keyboard.up(key);
+  }
+  throw new Error(`magnifier did not reach ${axis} = ${target}`);
 }
 
 async function openCloseup(page: Page) {
@@ -48,7 +70,8 @@ test('keyboard only: open, check a point, read it in the journal', async ({ page
   expect(await inspected(page)).toEqual({});
 
   // The magnifier starts at the centre (on the rungs); move up to the third rung and check.
-  await nudge(page, 'ArrowUp', 180);
+  // Ladder areas (content/objects/ladder.yaml): rails x 46–60 and 100–114, rungs x 60–100.
+  await moveMagnifier(page, 'y', 49);
   await page.keyboard.press('KeyE');
   await expect(page.getByTestId('closeup-text')).toContainText(
     'Sprossen: Die dritte Sprosse von oben hat einen durchgehenden Riss.',
@@ -57,10 +80,10 @@ test('keyboard only: open, check a point, read it in the journal', async ({ page
   expect(await inspected(page)).toEqual({ rungs: 'cracked' });
 
   // A good part also answers; the background says nothing.
-  await nudge(page, 'ArrowLeft', 500);
+  await moveMagnifier(page, 'x', 53);
   await page.keyboard.press('KeyE');
   await expect(page.getByTestId('closeup-text')).toContainText('Holme: Gerade, keine Risse.');
-  await nudge(page, 'ArrowLeft', 600);
+  await moveMagnifier(page, 'x', 30);
   await page.keyboard.press('KeyE');
   await expect(page.getByTestId('closeup-text')).toContainText('Hier fällt dir nichts auf.');
 
