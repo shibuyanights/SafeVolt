@@ -1,6 +1,12 @@
 import type { WorldConfig } from './world/config';
 
 /**
+ * Camera pitch above the floor in degrees; the camera is never turned (ADR-0015).
+ * Chosen 2026-12-07 from 50°/40°/32° (WP-20, docs/screenshots/wp-20/camera.png).
+ */
+export const CAMERA_PITCH_DEG = 40;
+
+/**
  * View settings of the world (art direction, feel) – not content. Rooms, maps and object
  * types come from the content bundle (content/, assets/maps/). Warm, restrained palette
  * (ADR-0016); no signal colours here.
@@ -26,7 +32,7 @@ export const worldConfig: WorldConfig = {
   },
   dayPhaseLights: { morning: 0xffe9cf, noon: 0xfff6e8, evening: 0xffc896 },
   playerSpeed: 72,
-  cameraPitch: 50,
+  cameraPitch: CAMERA_PITCH_DEG,
   walls: { height: 2.2, cutHeight: 0.42, thickness: 0.24, doorHeight: 1.8 },
   fadeMs: 160,
   minView: { width: 320, height: 180 },

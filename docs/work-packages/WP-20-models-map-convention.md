@@ -46,6 +46,37 @@ Räume und Weltobjekte bekommen ihre 3D-Gestalt aus Daten. Möbel stehen als Obj
   - `tiles.png` bleibt als Editor-Tileset für Tiled.
   - Nahansichtbilder bleiben bis WP-22.
 
+## Level-Design-Regeln
+
+Gelten für alle Maps, unabhängig vom Kamerawinkel. Sie werden mit der Konvention in `assets/maps/README.md` festgeschrieben.
+
+1. **Hohe Möbel nur an die Nordwand.** Möbel, die höher sind als die Spielfigur, stehen nur direkt an der Nordwand. Mitten im Raum oder an einer anderen Wand verdecken sie eine Figur dahinter ganz, je nach Winkel bis fast eine Kachel weit (Messwerte unten).
+   - Prüfung in `content:check`: Ein Möbel-Objekt, dessen Modell höher ist als die Figur, muss mit seiner Nordkante an eine Wandscheibe der Nordwand grenzen. Sonst gibt es einen Fehler.
+   - Massgebend sind die Modellhöhe aus dem Katalog (Massstab × Höhe der Hülle) und die Figurenhöhe aus der Darstellungseinstellung.
+
+## Entscheid Kamerawinkel (2026-12-07)
+
+Gewählt ist **40°**. Der Wert steht als `CAMERA_PITCH_DEG` in `apps/game/src/worldConfig.ts` und lässt sich für Tests zwischen 36° und 38° ändern, ohne Umbau. Vergleich im Lager, ohne seitliche Drehung: [camera.png](../screenshots/wp-20/camera.png).
+
+| | 50° | 40° | 32° |
+|---|---|---|---|
+| Eindruck | fast Draufsicht | räumlich, Möbel zeigen ihre Front | am räumlichsten, Rückwand als breites Band |
+| Raumbreite bei 1280 × 720 | 942 px | 1021 px | 1118 px |
+| Tür in der Südwand | gut erkennbar | gut erkennbar | knapp: Schwelle und Türstummel flach, die Matte trägt die Erkennung |
+| Türen in Ost-/Westwand | erkennbar | erkennbar | am besten (offenes Türblatt wirkt höher) |
+| Verdeckter Boden hinter einer 1,1 hohen Kommode | 0,9 Kacheln | 1,3 Kacheln | 1,8 Kacheln |
+| Verdeckte Höhe einer Figur (1,45) 1 Kachel hinter der Kommode | 0 | 0,26 | 0,48 |
+| Zone, in der eine Figur hinter einem 2,0 hohen Möbel ganz verschwindet | 0,46 Kacheln | 0,66 Kacheln | 0,88 Kacheln |
+
+Herleitung: Ein Punkt in Höhe h, d Kacheln hinter der Oberkante eines Möbels der Höhe H, ist verdeckt, solange h < H − d · tan(Neigung).
+
+## Ticket (niedrige Priorität, nicht in WP-20 umsetzen): verdeckende Möbel ausblenden
+
+- **Wann:** Sobald Gefahrenobjekte oder untersuchbare Objekte hinter Möbeln liegen können (spätestens WP-11, Gefahren-Slots).
+- **Was:** Pro Bild ein Raycast von der Kamera zur Figur. Getroffene Möbel werden halbtransparent (Opacity etwa 0,3) und danach wieder deckend.
+- **Abgrenzung:** nur Darstellung, keine Änderung an Kollision oder Fokus. Wände bleiben nach der Wandregel abgeschnitten.
+- **Test:** E2E mit der Figur hinter einem Möbel: Die Probe meldet das Möbel als ausgeblendet; ein Screenshot zur Durchsicht.
+
 ## Nicht im Umfang
 Figuren und NPCs, Schattenfleck, Qualitätswahl (WP-21); Nahansichten aus 3D (WP-22); Modell-Kompression (WP-21).
 
@@ -57,6 +88,7 @@ Figuren und NPCs, Schattenfleck, Qualitätswahl (WP-21); Nahansichten aus 3D (WP
 - [ ] **Animationen:** Keine Modelldatei enthält Animationen, die nicht im Katalog stehen.
 - [ ] **Signalfarben** kommen nur an Modellen mit `safety_relevant` vor (Prüfung).
 - [ ] **Maps:** Die drei Maps sind in Tiled geöffnet, gespeichert und bestehen `content:check`.
+- [ ] **Hohe Möbel:** Ein hohes Möbel ausserhalb der Nordwand lässt `content:check` scheitern (Fixture-Fehlerfall).
 
 ## Tests
 - Fixture-Fehlerfälle für jede neue Prüfregel.
