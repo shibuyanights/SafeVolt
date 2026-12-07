@@ -43,21 +43,26 @@ export async function openWorld(page: Page, url = WORLD_URL) {
 export async function holdUntil(page: Page, key: string, condition: string, timeout = 10_000) {
   const check = `(() => { const w = window.safevolt.world(); return ${condition}; })()`;
   const deadline = Date.now() + timeout;
-  let lastPress = Date.now();
   await page.keyboard.down(key);
   try {
     for (;;) {
-      if (await page.evaluate<boolean>(check)) return;
-      if (Date.now() > deadline) {
+      // Frame-accurate wait (requestAnimationFrame polling) in windows of one repeat interval.
+      const remaining = deadline - Date.now();
+      try {
+        await page.waitForFunction(check, null, {
+          timeout: Math.max(1, Math.min(KEY_REPEAT_MS, remaining)),
+        });
+        return;
+      } catch (error) {
+        if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error;
+      }
+      if (Date.now() >= deadline) {
         throw new Error(
           `holdUntil(${key}, ${condition}) timed out; world: ${JSON.stringify(await probe(page))}`,
         );
       }
-      await page.waitForTimeout(50);
-      if (Date.now() - lastPress >= KEY_REPEAT_MS) {
-        await page.keyboard.down(key); // Playwright marks it as a repeat (key still down)
-        lastPress = Date.now();
-      }
+      // Autorepeat, as a real keyboard sends while a key is held.
+      await page.keyboard.down(key); // Playwright marks it as a repeat (key still down)
     }
   } finally {
     await page.keyboard.up(key);

@@ -47,10 +47,10 @@ test('doors work in both directions and report enter_room to the core', async ({
 test('no snagging on door edges: walking up slightly off-centre still enters', async ({ page }) => {
   await openWorld(page);
   await holdUntil(page, 'ArrowRight', "w.room === 'room.corridor' && !w.transitioning");
-  // Storage door spans x 112..128. Stop with the feet hitbox ~5 px over the wall edge.
-  await holdUntil(page, 'ArrowRight', 'w.player.x >= 112');
+  // Storage door spans x 112..128. Stand with the feet hitbox (x ± 5) over the wall edge.
+  await walkTo(page, 'x', 114, 2);
   const before = await probe(page);
-  expect(before.player.x).toBeLessThan(118);
+  expect(before.player.x).toBeLessThan(117);
   await holdUntil(page, 'ArrowUp', "w.room === 'room.storage'", 3000);
 });
 
