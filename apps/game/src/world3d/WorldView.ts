@@ -80,6 +80,8 @@ export class WorldView {
   private heading = 0;
   private focus: string | null = null;
   private readonly keys = new HeldKeys();
+  /** How often held keys were reset (focus lost, tab hidden); reported by the probe. */
+  private inputResets = 0;
   /** E / J presses since the last frame (key events, so quick taps are never lost). */
   private pressed = { interact: false, journal: false };
   /**
@@ -164,9 +166,12 @@ export class WorldView {
       if (event.code === 'KeyJ' && fresh(event)) this.pressed.journal = true;
     };
     const up = (event: KeyboardEvent) => this.keys.release(event.code);
-    const forget = () => this.keys.clear();
+    const forget = () => {
+      this.keys.clear();
+      this.inputResets++;
+    };
     const hidden = () => {
-      if (document.visibilityState === 'hidden') this.keys.clear();
+      if (document.visibilityState === 'hidden') forget();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -444,6 +449,7 @@ export class WorldView {
       pixelRatio: this.renderer.getPixelRatio(),
       memory: { geometries: memory.geometries, textures: memory.textures },
       shadows: this.renderer.shadowMap.enabled,
+      input: { held: this.keys.size, resets: this.inputResets },
     };
   }
 }

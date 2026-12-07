@@ -29,6 +29,8 @@ export interface WorldProbe {
   /** GPU resources alive (renderer.info.memory): must not grow across room changes. */
   readonly memory: { readonly geometries: number; readonly textures: number };
   readonly shadows: boolean;
+  /** Keys held right now, and how often they were reset (blur, hidden tab). */
+  readonly input: { readonly held: number; readonly resets: number };
 }
 
 export interface DebugHandle {

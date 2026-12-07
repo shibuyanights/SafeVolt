@@ -15,6 +15,7 @@ export interface Probe {
   pixelRatio: number;
   memory: { geometries: number; textures: number };
   shadows: boolean;
+  input: { held: number; resets: number };
 }
 
 /**
@@ -24,6 +25,9 @@ export interface Probe {
 export const QUALITY = 'leicht';
 export const WORLD_URL = `/?debug&quality=${QUALITY}`;
 
+/** Autorepeat interval while a key is held (real keyboards: ~30 ms after ~500 ms). */
+const KEY_REPEAT_MS = 250;
+
 export const probe = (page: Page) => page.evaluate<Probe>('window.safevolt.world()');
 
 export async function openWorld(page: Page, url = WORLD_URL) {
@@ -31,15 +35,30 @@ export async function openWorld(page: Page, url = WORLD_URL) {
   await page.waitForFunction("window.safevolt?.world?.().room === 'room.office'");
 }
 
-/** Holds a key until the condition (a JS expression over `w = window.safevolt.world()`) holds. */
+/**
+ * Holds a key until the condition (a JS expression over `w = window.safevolt.world()`)
+ * holds. Like a real keyboard, the held key repeats (keydown with `repeat`); on a timeout
+ * the error carries the world probe, so a failure in CI can be diagnosed from the log.
+ */
 export async function holdUntil(page: Page, key: string, condition: string, timeout = 10_000) {
+  const check = `(() => { const w = window.safevolt.world(); return ${condition}; })()`;
+  const deadline = Date.now() + timeout;
+  let lastPress = Date.now();
   await page.keyboard.down(key);
   try {
-    await page.waitForFunction(
-      `(() => { const w = window.safevolt.world(); return ${condition}; })()`,
-      null,
-      { timeout },
-    );
+    for (;;) {
+      if (await page.evaluate<boolean>(check)) return;
+      if (Date.now() > deadline) {
+        throw new Error(
+          `holdUntil(${key}, ${condition}) timed out; world: ${JSON.stringify(await probe(page))}`,
+        );
+      }
+      await page.waitForTimeout(50);
+      if (Date.now() - lastPress >= KEY_REPEAT_MS) {
+        await page.keyboard.down(key); // Playwright marks it as a repeat (key still down)
+        lastPress = Date.now();
+      }
+    }
   } finally {
     await page.keyboard.up(key);
   }

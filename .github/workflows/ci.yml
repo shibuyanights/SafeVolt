@@ -45,7 +45,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @safevolt/game exec playwright install --with-deps chromium
       - run: pnpm e2e
-      - if: failure()
+      # Also for flaky runs (a retry passed): the report keeps the trace of the failed try.
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
