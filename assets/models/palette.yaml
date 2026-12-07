@@ -1,0 +1,39 @@
+# Palette der 3D-Welt (ADR-0016): warm und zurückhaltend. Einzige Farbquelle für Raumhülle
+# und Modelle. Signalfarben (signal: true) nur an Teilen mit safety_relevant: true.
+colors:
+  # Raum
+  background: { hex: '#2a221d' }
+  floor: { hex: '#dfcda9' }
+  floor_alt: { hex: '#d8c49e' }
+  floor_line: { hex: '#c7b08a' }
+  wall_face: { hex: '#f0e4cc' }
+  wall_cap: { hex: '#7a5e4c' }
+  door: { hex: '#c08a58' }
+  threshold: { hex: '#6f6259' }
+  floor_mark: { hex: '#7d6a5a' }
+  focus: { hex: '#fff2cc' }
+  sky: { hex: '#fff1dc' }
+  ground: { hex: '#9c8670' }
+  # Platzhalter bis WP-21 (Figur) bzw. für Objekte ohne Modell
+  block: { hex: '#b7b1a4' }
+  player: { hex: '#5f8fa6' }
+  player_face: { hex: '#e0b48f' }
+  # Möbel und Requisiten
+  wood: { hex: '#c9935f' }
+  wood_dark: { hex: '#8e5f3f' }
+  painted: { hex: '#94aa94' }
+  metal: { hex: '#aab6b3' }
+  metal_dark: { hex: '#4f5557' }
+  fabric: { hex: '#6f8698' }
+  screen: { hex: '#2f3a3f' }
+  white: { hex: '#efe9dc' }
+  aluminium: { hex: '#cdd3d0' }
+  rubber: { hex: '#3d3633' }
+  reel_drum: { hex: '#5e7d93' }
+  cable: { hex: '#3b3a3e' }
+  hub: { hex: '#e2dccd' }
+  socket: { hex: '#f1ece0' }
+  string: { hex: '#8b7f6b' }
+  # Signalfarben: nur für Sicherheitsrelevantes
+  signal_yellow: { hex: '#f2c12e', signal: true }
+  signal_red: { hex: '#c8463a', signal: true }

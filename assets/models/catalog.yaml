@@ -1,0 +1,352 @@
+# Modellkatalog der 3D-Welt (WP-20, ADR-0016). Einheiten: 1 = eine Kachel; y zeigt nach oben;
+# +z zeigt zur Kamera (Süden). Fremde Modelle nur CC0, Lizenz pro Modell geprüft, Eintrag in
+# assets/LICENSES.md. Eigene Requisiten als parts: Quader und Zylinder, höchstens eine
+# Gruppenebene. Teile mit Signalfarbe brauchen safety_relevant: true.
+
+# Höhe der Spielfigur: Möbel, die höher sind, stehen nur an der Nordwand (WP-20).
+figure_height: 1.45
+# Höhe der Türbeschläge an Türen in voller Höhe; an Türstummeln sitzen sie auf der Oberkante.
+handle_height: 1.0
+
+models:
+  # --- Kenney Furniture Kit (CC0), über Poly Pizza, Lizenz pro Modell geprüft -------------
+  bookcase_open:
+    kind: gltf
+    file: kenney/bookcase_open.glb
+    author: Kenney
+    source: https://poly.pizza/m/MTH8ZwnA27
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood }
+  bookcase_closed_doors:
+    kind: gltf
+    file: kenney/bookcase_closed_doors.glb
+    author: Kenney
+    source: https://poly.pizza/m/6Z0Z91EvJw
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood, metal: metal }
+  bookcase_closed_wide:
+    kind: gltf
+    file: kenney/bookcase_closed_wide.glb
+    author: Kenney
+    source: https://poly.pizza/m/dUd80gOqgO
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood }
+  kitchen_cabinet:
+    kind: gltf
+    file: kenney/kitchen_cabinet.glb
+    author: Kenney
+    source: https://poly.pizza/m/tWyOLYYHPw
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { metal: metal, wood: painted, woodDark: wood_dark }
+  desk:
+    kind: gltf
+    file: kenney/desk.glb
+    author: Kenney
+    source: https://poly.pizza/m/6PbVkqPzEU
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood, metal: metal }
+  desk_chair:
+    kind: gltf
+    file: kenney/desk_chair.glb
+    author: Kenney
+    source: https://poly.pizza/m/CKSz6PB1vO
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { metalMedium: metal_dark, carpet: fabric }
+  computer_screen:
+    kind: gltf
+    file: kenney/computer_screen.glb
+    author: Kenney
+    source: https://poly.pizza/m/V5Qo141OcB
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { metalDark: screen, metal: metal }
+  coat_rack_standing:
+    kind: gltf
+    file: kenney/coat_rack_standing.glb
+    author: Kenney
+    source: https://poly.pizza/m/8jXUm32dKW
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood }
+  side_table:
+    kind: gltf
+    file: kenney/side_table.glb
+    author: Kenney
+    source: https://poly.pizza/m/R7Iq0qPgdr
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood, _defaultMat: white }
+  side_table_drawers:
+    kind: gltf
+    file: kenney/side_table_drawers.glb
+    author: Kenney
+    source: https://poly.pizza/m/d3IaKqeUAw
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { wood: wood, _defaultMat: white, metal: metal }
+
+  # --- Eigene Requisiten (parts) ------------------------------------------------------------
+  # Anlegeleiter, an die Wand hinter ihr gelehnt (Wand bei z = -0.5).
+  ladder:
+    kind: parts
+    parts:
+      - name: ladder
+        shape: group
+        position: [0, 0, 0.05]
+        rotation: [-15, 0, 0]
+        parts:
+          - {
+              name: rail,
+              shape: box,
+              size: [0.06, 2.1, 0.07],
+              position: [-0.2, 1.05, 0],
+              color: aluminium,
+            }
+          - {
+              name: rail,
+              shape: box,
+              size: [0.06, 2.1, 0.07],
+              position: [0.2, 1.05, 0],
+              color: aluminium,
+            }
+          - {
+              name: foot,
+              shape: box,
+              size: [0.09, 0.07, 0.11],
+              position: [-0.2, 0.035, 0],
+              color: rubber,
+            }
+          - {
+              name: foot,
+              shape: box,
+              size: [0.09, 0.07, 0.11],
+              position: [0.2, 0.035, 0],
+              color: rubber,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 0.3, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 0.58, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 0.86, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 1.14, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 1.42, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 1.7, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          - {
+              name: rung,
+              shape: cylinder,
+              radius: 0.025,
+              height: 0.4,
+              position: [0, 1.98, 0],
+              rotation: [0, 0, 90],
+              color: aluminium,
+            }
+          # Kennzeichnungsanhänger «defekt»: nur bei tagged sichtbar (content/objects/ladder.yaml).
+          - {
+              name: tag,
+              shape: box,
+              size: [0.01, 0.06, 0.01],
+              position: [0.2, 1.0, 0.06],
+              color: string,
+            }
+          - {
+              name: tag,
+              shape: box,
+              size: [0.16, 0.22, 0.015],
+              position: [0.2, 0.86, 0.07],
+              color: signal_yellow,
+              safety_relevant: true,
+            }
+  cable_reel:
+    kind: parts
+    parts:
+      - {
+          name: frame,
+          shape: box,
+          size: [0.05, 0.62, 0.05],
+          position: [-0.3, 0.31, 0],
+          color: rubber,
+        }
+      - {
+          name: frame,
+          shape: box,
+          size: [0.05, 0.62, 0.05],
+          position: [0.3, 0.31, 0],
+          color: rubber,
+        }
+      - {
+          name: frame,
+          shape: box,
+          size: [0.07, 0.04, 0.5],
+          position: [-0.3, 0.02, 0],
+          color: rubber,
+        }
+      - {
+          name: frame,
+          shape: box,
+          size: [0.07, 0.04, 0.5],
+          position: [0.3, 0.02, 0],
+          color: rubber,
+        }
+      - {
+          name: handle,
+          shape: box,
+          size: [0.66, 0.05, 0.05],
+          position: [0, 0.64, 0],
+          color: rubber,
+        }
+      - {
+          name: drum,
+          shape: cylinder,
+          radius: 0.3,
+          height: 0.04,
+          position: [-0.24, 0.36, 0],
+          rotation: [0, 0, 90],
+          color: reel_drum,
+        }
+      - {
+          name: drum,
+          shape: cylinder,
+          radius: 0.3,
+          height: 0.04,
+          position: [0.24, 0.36, 0],
+          rotation: [0, 0, 90],
+          color: reel_drum,
+        }
+      - {
+          name: cable,
+          shape: cylinder,
+          radius: 0.22,
+          height: 0.44,
+          position: [0, 0.36, 0],
+          rotation: [0, 0, 90],
+          color: cable,
+        }
+      - {
+          name: hub,
+          shape: cylinder,
+          radius: 0.07,
+          height: 0.56,
+          position: [0, 0.36, 0],
+          rotation: [0, 0, 90],
+          color: hub,
+        }
+      - {
+          name: sockets,
+          shape: box,
+          size: [0.08, 0.2, 0.26],
+          position: [0.3, 0.36, 0],
+          color: socket,
+        }
+      - {
+          name: cable_end,
+          shape: box,
+          size: [0.04, 0.04, 0.42],
+          position: [-0.05, 0.03, 0.38],
+          rotation: [0, 29, 0],
+          color: cable,
+        }
+      - {
+          name: plug,
+          shape: box,
+          size: [0.09, 0.07, 0.12],
+          position: [-0.16, 0.04, 0.58],
+          rotation: [0, 29, 0],
+          color: rubber,
+        }
+      - { name: tag, shape: box, size: [0.01, 0.06, 0.01], position: [0, 0.6, 0.04], color: string }
+      - {
+          name: tag,
+          shape: box,
+          size: [0.16, 0.22, 0.015],
+          position: [0, 0.46, 0.05],
+          color: signal_yellow,
+          safety_relevant: true,
+        }
+  # Türbeschläge, auf der Kamera-Seite des Türblatts montiert (Ursprung = Montagepunkt).
+  door_fittings:
+    kind: parts
+    parts:
+      - {
+          name: handle,
+          shape: box,
+          size: [0.14, 0.035, 0.05],
+          position: [0.3, 0, 0.03],
+          color: metal,
+        }
+      - {
+          name: padlock,
+          shape: box,
+          size: [0.12, 0.12, 0.06],
+          position: [0.12, -0.02, 0.05],
+          color: signal_red,
+          safety_relevant: true,
+        }
+      - {
+          name: padlock,
+          shape: box,
+          size: [0.07, 0.07, 0.02],
+          position: [0.12, 0.07, 0.05],
+          color: metal,
+        }

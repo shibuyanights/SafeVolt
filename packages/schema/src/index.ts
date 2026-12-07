@@ -7,6 +7,7 @@ export * from './bundle.ts';
 export * from './common.ts';
 export * from './condition.ts';
 export * from './curriculum.ts';
+export * from './models.ts';
 export * from './objectType.ts';
 export * from './rooms.ts';
 export * from './texts.ts';

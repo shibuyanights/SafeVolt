@@ -1,9 +1,11 @@
 /** JSON Schemas for editor autocomplete and squiggles (VS Code YAML extension). */
 import {
+  CatalogFile,
   CompetenciesFile,
   MisconceptionsFile,
   ObjectivesFile,
   ObjectType,
+  PaletteFile,
   RoomsFile,
   Texts,
 } from '@safevolt/schema';
@@ -23,6 +25,8 @@ export const EDITOR_SCHEMAS: Readonly<Record<string, { schema: z.ZodType; files:
     schema: MisconceptionsFile,
     files: 'content/curriculum/misconceptions.yaml',
   },
+  'palette.schema.json': { schema: PaletteFile, files: 'assets/models/palette.yaml' },
+  'catalog.schema.json': { schema: CatalogFile, files: 'assets/models/catalog.yaml' },
 };
 
 export function editorSchemas(): Record<string, string> {

@@ -1,0 +1,32 @@
+figure_height: 1.45
+handle_height: 1.0
+models:
+  cabinet:
+    kind: gltf
+    file: test/cabinet.glb
+    author: Kenney
+    source: https://poly.pizza/m/tWyOLYYHPw
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 2.2
+    materials: { metal: metal, wood: painted, woodDark: wood_dark }
+  animated:
+    kind: gltf
+    file: test/animated.glb
+    author: Test
+    source: https://example.org/animated
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 1
+    materials: { wood: wood }
+    animations: [Idle, Wave]
+  crate:
+    kind: parts
+    parts:
+      - { name: body, shape: box, size: [0.6, 0.4, 0.5], position: [0, 0.2, 0], color: wood }
+      - name: lid
+        shape: group
+        position: [0, 0.4, 0]
+        parts:
+          - { name: lid, shape: box, size: [0.62, 0.03, 0.52], color: wood_drak }
+      - { name: tag, shape: box, size: [0.1, 0.14, 0.01], position: [0.2, 0.25, 0.26], color: signal_yellow, safety_relevant: true }

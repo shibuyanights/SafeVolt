@@ -1,0 +1,6 @@
+colors:
+  wood: { hex: '#c9935f' }
+  wood_dark: { hex: '#8e5f3f' }
+  metal: { hex: '#aab6b3' }
+  painted: { hex: '#94aa94' }
+  signal_yellow: { hex: '#f2c12e', signal: true }

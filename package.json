@@ -18,7 +18,8 @@
     "art:placeholder": "node tools/placeholder-art/generate.ts",
     "content:check": "node tools/content/src/cli.ts check",
     "content:build": "node tools/content/src/cli.ts build",
-    "content:schemas": "node tools/content/src/cli.ts schemas"
+    "content:schemas": "node tools/content/src/cli.ts schemas",
+    "models:prepare": "node tools/content/src/prepare.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

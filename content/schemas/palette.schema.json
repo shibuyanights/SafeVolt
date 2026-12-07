@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "colors": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "hex": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "signal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hex"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "colors"
+  ],
+  "additionalProperties": false
+}

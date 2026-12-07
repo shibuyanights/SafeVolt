@@ -4,6 +4,7 @@
  */
 import type { Condition, Content } from '@safevolt/core';
 import type { CompetenciesFile, MisconceptionsFile, ObjectivesFile } from './curriculum.ts';
+import type { CatalogFile, PaletteFile } from './models.ts';
 import type { Texts } from './texts.ts';
 import type { RoomMap } from './tiled.ts';
 
@@ -59,4 +60,8 @@ export interface ContentBundle {
   };
   /** All image files (assets/inspect/) the bundle refers to. */
   readonly images: readonly string[];
+  /** Named colours of the 3D world (assets/models/palette.yaml). */
+  readonly palette: PaletteFile['colors'];
+  /** 3D models (assets/models/catalog.yaml); glTF files are below assets/models/. */
+  readonly catalog: CatalogFile;
 }

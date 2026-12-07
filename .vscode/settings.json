@@ -5,7 +5,9 @@
     "./content/schemas/texts.schema.json": "content/texts/*.yaml",
     "./content/schemas/objectives.schema.json": "content/curriculum/objectives.yaml",
     "./content/schemas/competencies.schema.json": "content/curriculum/competencies.yaml",
-    "./content/schemas/misconceptions.schema.json": "content/curriculum/misconceptions.yaml"
+    "./content/schemas/misconceptions.schema.json": "content/curriculum/misconceptions.yaml",
+    "./content/schemas/palette.schema.json": "assets/models/palette.yaml",
+    "./content/schemas/catalog.schema.json": "assets/models/catalog.yaml"
   },
   "yaml.validate": true,
   "yaml.completion": true

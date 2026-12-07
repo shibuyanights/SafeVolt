@@ -32,6 +32,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import { suggest, type Issue, type IssueCode } from './issues.ts';
+import { checkModels } from './models.ts';
 import { pngWidth, readJson, readYaml, strings, type Path, type SourceFile } from './source.ts';
 
 export interface CheckOptions {
@@ -105,6 +106,9 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
     const parsed = parse(ObjectType, source);
     return source && parsed ? [{ source, parsed }] : [];
   });
+
+  // --- 3D models and palette (WP-20) ---------------------------------------------------
+  const models = checkModels(root, issues, report, parse);
 
   // --- Object types --------------------------------------------------------------------
   const spriteWidth = pngWidth(root, OBJECT_SPRITES);
@@ -318,7 +322,16 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
   }
 
   // --- Bundle --------------------------------------------------------------------------
-  if (issues.length > 0 || !rooms || !texts || !objectives || !competencies || !misconceptions) {
+  if (
+    issues.length > 0 ||
+    !rooms ||
+    !texts ||
+    !objectives ||
+    !competencies ||
+    !misconceptions ||
+    !models.palette ||
+    !models.catalog
+  ) {
     return { issues, bundle: null };
   }
   const core: Omit<Content, 'version'> = {
@@ -338,6 +351,8 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
       misconceptions: misconceptions.misconceptions,
     },
     images: [...images].sort(),
+    palette: models.palette.colors,
+    catalog: models.catalog,
   };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
   return { issues, bundle: { version, ...body, core: { version, ...core } } };

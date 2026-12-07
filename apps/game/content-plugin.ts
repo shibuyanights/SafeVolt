@@ -24,7 +24,17 @@ export function contentPlugin(root: string): Plugin {
         .map((file, i) => `import image${i} from ${JSON.stringify(`@assets/inspect/${file}`)};`)
         .join('\n');
       const urls = bundle.images.map((file, i) => `${JSON.stringify(file)}: image${i}`).join(', ');
-      return `${imports}\nconst bundle = ${JSON.stringify(bundle)};\nexport default { ...bundle, imageUrls: { ${urls} } };\n`;
+      // glTF files of the model catalogue, emitted as assets (URLs keyed by catalog path).
+      const modelFiles = Object.values(bundle.catalog.models).flatMap((model) =>
+        model.kind === 'gltf' ? [model.file] : [],
+      );
+      const modelImports = modelFiles
+        .map((file, i) => `import model${i} from ${JSON.stringify(`@assets/models/${file}?url`)};`)
+        .join('\n');
+      const modelUrls = modelFiles
+        .map((file, i) => `${JSON.stringify(file)}: model${i}`)
+        .join(', ');
+      return `${imports}\n${modelImports}\nconst bundle = ${JSON.stringify(bundle)};\nexport default { ...bundle, imageUrls: { ${urls} }, modelUrls: { ${modelUrls} } };\n`;
     },
     configureServer(server) {
       server.watcher.add(watched);

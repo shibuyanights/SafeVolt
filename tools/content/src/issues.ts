@@ -16,7 +16,12 @@ export type IssueCode =
   | 'E_CURRICULUM'
   | 'E_STYLE'
   | 'E_EMPTY_TEXT'
-  | 'E_RELEASE';
+  | 'E_RELEASE'
+  | 'E_MODEL_LICENSE'
+  | 'E_MODEL_ANIMATION'
+  | 'E_MODEL_MATERIAL'
+  | 'E_PARTS'
+  | 'E_SIGNAL_COLOR';
 
 export interface Location {
   readonly line: number;
