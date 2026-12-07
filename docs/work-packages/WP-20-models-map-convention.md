@@ -81,14 +81,25 @@ Herleitung: Ein Punkt in Höhe h, d Kacheln hinter der Oberkante eines Möbels d
 Figuren und NPCs, Schattenfleck, Qualitätswahl (WP-21); Nahansichten aus 3D (WP-22); Modell-Kompression (WP-21).
 
 ## Akzeptanzkriterien
-- [ ] **Neues Möbel:** Ein neues Möbel entsteht nur durch einen Katalogeintrag (mit Datei) und ein Tiled-Objekt. Nachweis per Commit, der nur `assets/` ändert.
-- [ ] **Neue Requisite:** Eine neue eigene Requisite entsteht nur durch einen `parts`-Eintrag.
-- [ ] **Zustand sichtbar:** Ein Fakt (`door.storage.locked = true`) zeigt das Schloss an der Tür, ohne Code für diesen Einzelfall.
-- [ ] **Lizenzen:** Jede Datei unter `assets/models/` steht in `assets/LICENSES.md` mit Quelle und geprüfter CC0-Lizenz. CI schlägt sonst fehl.
-- [ ] **Animationen:** Keine Modelldatei enthält Animationen, die nicht im Katalog stehen.
-- [ ] **Signalfarben** kommen nur an Modellen mit `safety_relevant` vor (Prüfung).
+- [x] **Neues Möbel:** Ein neues Möbel entsteht nur durch einen Katalogeintrag (mit Datei) und ein Tiled-Objekt. Nachweis per Commit, der nur `assets/` ändert. *(Commit `6e2bf21`: Papierkorb, glTF CC0, im Büro)*
+- [x] **Neue Requisite:** Eine neue eigene Requisite entsteht nur durch einen `parts`-Eintrag. *(Commit `6e2bf21`: Kartons auf dem Schrankblock im Lager, mit `elevation`)*
+- [x] **Zustand sichtbar:** Ein Fakt (`door.storage.locked = true`) zeigt das Schloss an der Tür, ohne Code für diesen Einzelfall. *(E2E: Probe meldet `padlock` als sichtbaren Teil; `docs/screenshots/wp-20/corridor-locked.png`)*
+- [x] **Lizenzen:** Jede Datei unter `assets/models/` steht in `assets/LICENSES.md` mit Quelle und geprüfter CC0-Lizenz. CI schlägt sonst fehl. *(`content:check` in CI: `E_MODEL_LICENSE` für Lizenz ≠ CC0, fehlenden Eintrag und Modelldateien ohne Katalogeintrag; je ein Fixture-Fall)*
+- [x] **Animationen:** Keine Modelldatei enthält Animationen, die nicht im Katalog stehen. *(`E_MODEL_ANIMATION`; `pnpm models:prepare` entfernt sie, Unit-Test)*
+- [x] **Signalfarben** kommen nur an Modellen mit `safety_relevant` vor (Prüfung). *(pro Teil, `E_SIGNAL_COLOR`; Raumhülle darf keine Signalfarbe nutzen, Unit-Test)*
 - [ ] **Maps:** Die drei Maps sind in Tiled geöffnet, gespeichert und bestehen `content:check`.
-- [ ] **Hohe Möbel:** Ein hohes Möbel ausserhalb der Nordwand lässt `content:check` scheitern (Fixture-Fehlerfall).
+  *Per Skript umgestellt (`tools/maps/migrate-decor.ts`) und von `content:check` geprüft; Öffnen und Speichern in Tiled durch den Auftraggeber offen (T5).*
+- [x] **Hohe Möbel:** Ein hohes Möbel ausserhalb der Nordwand lässt `content:check` scheitern (Fixture-Fehlerfall). *(`E_TALL_FURNITURE`, als Fehler; griff bei der Migration selbst: Bildschirm auf dem Pult reicht 1,50 → Pult an die Nordwand)*
+
+## Entscheide bei der Umsetzung (2026-12-07)
+
+- **Material → Palette:** Die Kenney-Modelle von Poly Pizza haben flache Materialfarben, keinen Textur-Atlas; die Zuordnung pro Material genügt.
+- **Sichtbarkeit von Teilen:** Teile, die eine Regel des Typs mit `show` nennt, sind verborgen, bis diese Regel zutrifft; `show`/`hide` der zutreffenden Regel gelten zusätzlich.
+- **Beschläge an Türen** (`door_fittings`) sitzen in der Mitte des Türblatts auf der Kamera-Seite, auf Griffhöhe (`handle_height`) oder auf der Oberkante eines Stummels. Vorhängeschloss (Rot) und Kennzeichnungsanhänger (Gelb) tragen Signalfarben und `safety_relevant: true`. Die Farbwahl ist gestalterisch, kein Fachinhalt.
+- **Möbel ohne Kollision** ist ein Fehler (`E_FURNITURE`) statt einer Warnung: `content:check` kennt keine Warnungsstufe, und ein Möbel ohne Kollision wäre begehbar.
+- **`elevation`** als zusätzliche Möbel-Property (Bildschirm auf dem Pult, Kartons auf Schränken); die Regel «hohe Möbel» rechnet sie mit.
+- **Eine Farbquelle:** Auch die Raumhülle nimmt ihre Farben aus `assets/models/palette.yaml` (Rollen in `worldConfig.ts`).
+- **Möbel-Belegung:** Lager mit Regalen an der Nordwand und Schrankblock; Büro mit Pult, Bildschirm und Stuhl an der Nordwand (der Bildschirm macht das Pult zum hohen Möbel), Unterschränken, Kommode, Garderobe, Papierkorb; Korridor mit Garderobe und Beistelltisch.
 
 ## Tests
 - Fixture-Fehlerfälle für jede neue Prüfregel.

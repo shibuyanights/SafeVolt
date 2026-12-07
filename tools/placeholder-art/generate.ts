@@ -1,6 +1,8 @@
 /**
- * Throwaway generator for placeholder art (WP-03). Replaced by real art in WP-17.
- * Writes deterministic PNGs to assets/sprites/placeholder/. Run: pnpm art:placeholder
+ * Throwaway generator for placeholder art (WP-03). Since WP-20 only the Tiled editor
+ * tileset and the close-up images (until WP-22, which renders close-ups from the models).
+ * Writes deterministic PNGs to assets/sprites/placeholder/ and assets/inspect/.
+ * Run: pnpm art:placeholder
  *
  * Muted workshop tones only: yellow, red and green are reserved for safety-relevant
  * content (ASSET_STRATEGY.md §1).
@@ -106,42 +108,6 @@ function tiles(): Canvas {
   return c;
 }
 
-/**
- * Objects: 0 door, 1 door locked, 2 ladder, 3 ladder tagged, 4 cable reel, 5 cable reel tagged.
- * Defect variants never get their own world frame (WP-04, criterion 5).
- */
-function objects(): Canvas {
-  const c = new Canvas(T * 6, T);
-  for (const frame of [0, 1]) {
-    const x = frame * T;
-    c.rect(x, 0, T, T, [60, 50, 40]);
-    c.rect(x + 2, 1, T - 4, T - 1, [120, 90, 60]);
-    c.rect(x + 11, 8, 2, 2, [170, 170, 170]);
-  }
-  c.rect(T + 2, 6, T - 4, 2, [150, 150, 156]); // hasp
-  c.rect(T + 6, 8, 4, 4, [128, 128, 138]); // padlock body
-  c.rect(T + 7, 9, 2, 1, [70, 70, 76]);
-  const tag = (x: number) => {
-    c.rect(x + 10, 3, 5, 6, [214, 206, 190]); // paper tag (neutral, no signal colour)
-    c.rect(x + 11, 5, 3, 1, [90, 84, 76]);
-    c.rect(x + 9, 3, 1, 1, [60, 60, 60]);
-  };
-  for (const x of [2 * T, 3 * T]) {
-    c.rect(x + 3, 0, 2, T, [150, 126, 92]); // rails
-    c.rect(x + 11, 0, 2, T, [150, 126, 92]);
-    for (const y of [2, 6, 10, 14]) c.rect(x + 5, y, 6, 1, [128, 104, 76]);
-  }
-  tag(3 * T);
-  for (const x of [4 * T, 5 * T]) {
-    c.rect(x + 2, 3, 12, 11, [70, 74, 86]); // drum
-    c.rect(x + 4, 5, 8, 7, [52, 54, 62]);
-    c.rect(x + 6, 7, 4, 3, [96, 100, 112]);
-    c.rect(x + 12, 12, 3, 2, [40, 40, 46]); // cable end
-  }
-  tag(5 * T);
-  return c;
-}
-
 const CLOSEUP_W = 160;
 const CLOSEUP_H = 120;
 const BG: Rgba = [36, 40, 48];
@@ -217,45 +183,12 @@ function cableDamaged(): Canvas {
   return c;
 }
 
-/** Player 16x24: rows down, left, right, up; columns idle, step a, step b. */
-function player(): Canvas {
-  const W = 16;
-  const H = 24;
-  const c = new Canvas(W * 3, H * 4);
-  const skin: Rgba = [224, 184, 150];
-  const hair: Rgba = [70, 50, 40];
-  const shirt: Rgba = [60, 80, 120];
-  const trousers: Rgba = [40, 48, 64];
-  const eye: Rgba = [30, 30, 36];
-  ['down', 'left', 'right', 'up'].forEach((dir, row) => {
-    for (let col = 0; col < 3; col++) {
-      const x = col * W;
-      const y = row * H;
-      c.rect(x + 5, y + 2, 6, 6, skin);
-      c.rect(x + 5, y + 1, 6, dir === 'up' ? 6 : 2, hair);
-      if (dir === 'down') {
-        c.rect(x + 6, y + 5, 1, 1, eye);
-        c.rect(x + 9, y + 5, 1, 1, eye);
-      }
-      if (dir === 'left') c.rect(x + 6, y + 5, 1, 1, eye);
-      if (dir === 'right') c.rect(x + 9, y + 5, 1, 1, eye);
-      c.rect(x + 4, y + 8, 8, 9, shirt);
-      const lift = (leg: number) => (col === 0 ? 0 : col === leg ? 1 : 0);
-      c.rect(x + 5, y + 17, 2, 6 - lift(1), trousers);
-      c.rect(x + 9, y + 17, 2, 6 - lift(2), trousers);
-    }
-  });
-  return c;
-}
-
 const sprites = new URL('../../assets/sprites/placeholder/', import.meta.url);
 const inspect = new URL('../../assets/inspect/', import.meta.url);
 mkdirSync(sprites, { recursive: true });
 mkdirSync(inspect, { recursive: true });
 const files: [URL, string, Canvas][] = [
   [sprites, 'tiles', tiles()],
-  [sprites, 'objects', objects()],
-  [sprites, 'player', player()],
   [inspect, 'ladder', ladderCloseup()],
   [inspect, 'ladder.rungs.cracked', ladderRungCracked()],
   [inspect, 'cable_reel', cableReelCloseup()],

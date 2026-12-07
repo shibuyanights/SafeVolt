@@ -62,6 +62,21 @@ describe('ModelLibrary: parts models (headless, no WebGL)', () => {
   });
 });
 
+describe('catalogue → bundle → view (roundtrip)', () => {
+  it('builds every parts model of the catalogue', () => {
+    for (const [id, model] of Object.entries(world.catalog.models)) {
+      if (model.kind !== 'parts') continue;
+      expect(() => library.instantiate(id, tracking()), id).not.toThrow();
+    }
+  });
+
+  it('has a URL for every glTF file', () => {
+    for (const model of Object.values(world.catalog.models)) {
+      if (model.kind === 'gltf') expect(world.modelUrl(model.file), model.file).not.toBe('');
+    }
+  });
+});
+
 describe('yawOf', () => {
   it('turns clockwise seen from above: 90 → front to the west', () => {
     const front = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawOf(90));

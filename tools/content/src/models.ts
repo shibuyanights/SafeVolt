@@ -4,7 +4,7 @@
  * size, signal colours only on safety-relevant parts. Also computes model heights.
  */
 import { CatalogFile, MAX_PARTS, PaletteFile, type ModelEntry, type Part } from '@safevolt/schema';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import { readGlb } from './glb.ts';
@@ -242,5 +242,29 @@ export function checkModels(
     partNames.set(id, new Set());
     heights.set(id, (info.max[1] - info.min[1]) * model.scale);
   }
+  // Every model file below assets/models/ is catalogued and licensed (no stray files).
+  const catalogued = new Set(
+    Object.values(catalog.models).flatMap((m) => (m.kind === 'gltf' ? [m.file] : [])),
+  );
+  for (const file of modelFiles(join(root, 'assets/models'))) {
+    if (catalogued.has(file)) continue; // licence checked at the catalogue entry above
+    issues.push({
+      code: 'E_MODEL_LICENSE',
+      file: `assets/models/${file}`,
+      message: `Modelldatei ohne Katalogeintrag in ${CATALOG_FILE} – eintragen (mit Lizenz) oder löschen`,
+    });
+  }
   return { palette, catalog, catalogSource, heights, partNames };
+}
+
+/** Paths of all .glb files below `dir`, relative to it, with `/`. */
+function modelFiles(dir: string, prefix = ''): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? modelFiles(join(dir, entry.name), `${prefix}${entry.name}/`)
+      : entry.name.endsWith('.glb')
+        ? [`${prefix}${entry.name}`]
+        : [],
+  );
 }

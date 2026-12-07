@@ -5,7 +5,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 ## Stand
 
 **Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 fertig (eingeschränkt, siehe T13). WP-01 offen. **Entscheid 2026-12-07:** Die Welt wird Low-Poly-3D mit Cel-Shading (Three.js) statt 2D-Pixel-Art (ADR-0015, ADR-0016); Umbau in WP-19 bis WP-23.
-**Nächster Schritt:** WP-20 (Modelle und Kartenkonvention 3D). WP-19 umgesetzt; offen ist nur die Durchsicht der Tür-Screenshots durch den Auftraggeber (T16). Reihenfolge danach: WP-21 → WP-22 → WP-05 → WP-08 → WP-07 → WP-09 → WP-10 → WP-23 → Playtest M3. Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4) – spätestens für WP-21 nötig.
+**Nächster Schritt:** WP-21 (Figuren, NPCs und Qualitätsstufen). WP-19 und WP-20 umgesetzt; offen sind die Durchsicht der Tür-Screenshots (T16) und das Öffnen/Speichern der Maps in Tiled (T5), beide beim Auftraggeber. Reihenfolge danach: WP-22 → WP-05 → WP-08 → WP-07 → WP-09 → WP-10 → WP-23 → Playtest M3. Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4) – spätestens für WP-21 nötig.
 
 ## Meilensteine
 
@@ -13,7 +13,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
 | M1 | Walking Skeleton | erreicht (fps-Messung T4 offen) |
-| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt; Umbau 3D: WP-19 umgesetzt, WP-20–22 offen) |
+| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt; Umbau 3D: WP-19 und WP-20 umgesetzt, WP-21–22 offen) |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
 | M5 | Mission 03 | offen |
@@ -44,8 +44,8 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 17 | Grafik, Audio, UI-Feinschliff | offen | |
 | 18 | Playtests und Pilot | offen | |
 | 19 | 3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel | fertig bis auf Tür-Durchsicht (T16) | 2026-12-07 |
-| 20 | Modelle und Kartenkonvention 3D | offen (nächstes) | |
-| 21 | Figuren, NPCs und Qualitätsstufen | offen | |
+| 20 | Modelle und Kartenkonvention 3D | fertig bis auf Tiled-Speichern (T5) | 2026-12-07 |
+| 21 | Figuren, NPCs und Qualitätsstufen | offen (nächstes) | |
 | 22 | Nahansichten aus 3D-Modellen | offen | |
 | 23 | Oberflächenstil | offen | |
 
@@ -70,7 +70,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T2 | Grösse des Event-Archivs in localStorage beobachten (ca. 5 MB Grenze); ab M6 übernimmt die API. | M6 |
 | T3 | Spielstand beim Laden nur auf Hülle und Versionen geprüft; vollständige Zod-Validierung des States mit den Schemas aus WP-06. | WP-06 |
 | T4 | Referenzgerät festlegen (Auftraggeber) und dort messen: mindestens 30 fps auf der Qualitätsstufe «leicht» (Akzeptanzkriterium WP-21; ersetzt das 60-fps-Kriterium aus WP-03). | WP-21 |
-| T5 | Maps einmal in Tiled öffnen und prüfen (Startstand wurde per Skript erzeugt, nicht in der Tiled-Oberfläche). Erledigt sich mit der Umstellung auf die 3D-Konvention. | WP-20 |
+| T5 | Maps einmal in Tiled öffnen und speichern. Seit WP-20 per Skript auf die 3D-Konvention umgestellt (`tools/maps/migrate-decor.ts`) und von `content:check` geprüft; das Speichern in Tiled steht aus (WP-20-Kriterium «Maps»). | Auftraggeber |
 | T6 | Verriegelte Tür ist nur sichtbar verriegelt; ob sie passierbar ist, entscheidet künftig der Core (Interaktion/Content). | WP-04/07 |
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
@@ -108,3 +108,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-07 | Entscheide und Abweichungen WP-19: (1) Türen in Ost-/Westwänden stehen offen (Türblatt ausserhalb quer zur Wand): Bei nur geneigter Kamera verdeckt das höhere Wandstück südlich der Tür jede Lücke; erst so ist die Tür sichtbar. Südtüren als Stummel; alle Türen ausserhalb der Nordwand mit Schwelle und Matte (Vorgabe). (2) Der Kartenleser liefert die Kachel-Raster (`RoomMap.tiles`) statt rohes Tiled-JSON und prüft 16-px-Kacheln. (3) Rückweisung durch den Core nur als Unit-Test prüfbar (gültiger Content löst sie nie aus). (4) Neuer UI-Text `ui.webgl_unavailable`. (5) Neue ESLint-Sperre für `apps/game/src/world/**` (kein Three.js, React, DOM). (6) Wandhöhe 2,2, Türhöhe 1,8 Einheiten; Sonne steiler, damit Seitenwände keinen breiten Schatten in den Raum werfen. (7) Die Darstellung des Schlosses an der verriegelten Tür ist nur in der Probe sichtbar, im Bild ab WP-20. |
 | 2026-12-07 | WP-19 in CI: erster Lauf scheiterte in der Nahansicht – der Test bewegte die Lupe zeitgesteuert, und in CI rendert die 3D-Welt dahinter in Software mit tiefer Bildrate (Lupe bremst bei < 20 fps); Test jetzt positionsgesteuert. Zweiter Lauf grün mit einem unzuverlässigen Lauftest (Figur kam 10 s nicht durch die Lagertür, ohne Trace; lokal unter Last nicht nachstellbar); Verdacht Tasten-Reset durch `blur` bei Playwright ohne Tastenwiederholung – Hilfen wiederholen Tasten jetzt wie eine echte Tastatur, die Probe meldet Tasten-Resets, Zeitüberschreitungen geben den Weltzustand aus, CI lädt den Bericht auch bei «flaky» hoch. Dritter Lauf grün ohne Wiederholung, 21 Tests in 34,9 s (T14). |
 | 2026-12-07 | **Kamerawinkel 40°** statt 50° (Auftraggeber, nach Vergleich 50°/40°/32° im Lager: `docs/screenshots/wp-20/camera.png`, Messwerte in WP-20). Als Konstante `CAMERA_PITCH_DEG` in `worldConfig.ts`. Neue feste Level-Design-Regel «hohe Möbel nur an die Nordwand» (Prüfung in WP-20). Ticket «verdeckende Möbel ausblenden» dokumentiert, niedrige Priorität. WP-19-Tür-Screenshots mit 40° neu aufgenommen (T16). |
+| 2026-12-07 | **WP-20** umgesetzt (vier Abschnitte, je ein grüner Commit, dazu ein Nachweis-Commit nur in `assets/`): Palette `assets/models/palette.yaml` (einzige Farbquelle, Signalfarben markiert) und Modellkatalog `assets/models/catalog.yaml` (Kenney-Möbel CC0 über Poly Pizza, Lizenz pro Modell geprüft; eigene Requisiten Leiter, Kabelrolle, Türbeschläge, Kartons als `parts`); `content:check` prüft CC0 und `LICENSES.md`, Animationen, Material → Palette, `parts`-Tiefe und -Grösse, Signalfarben pro Teil, Modelldateien ohne Katalogeintrag; GLB-Leser für Höhen; `pnpm models:prepare` (gltf-transform) entfernt nicht katalogisierte Animationen. Kartenkonvention 3D: Layer `decor` entfällt, Möbel als Objekte mit `model`/`rotation`/`elevation`, Kollision unter jedem Möbel, Regel «hohe Möbel nur an die Nordwand» als Fehler; Maps per idempotentem Skript migriert. Objekttypen mit `world.model` und `show`/`hide` von Teilen; Modellfabrik in der Ansicht (glTF einmal geladen, `parts` pro Raum, alles über den Raum-Allokator freigegeben); Vorhängeschloss und Anhänger in Signalfarben. Platzhalter-Sprites `objects.png`, `player.png` entfernt. 433 Unit-Tests, 21 E2E-Tests grün. |
+| 2026-12-07 | Entscheide und Abweichungen WP-20: (1) «Möbel ohne Kollision» ist ein Fehler, keine Warnung (keine Warnungsstufe in `content:check`). (2) Neue Möbel-Property `elevation`. (3) Die Regel «hohe Möbel» griff bei der Migration: Bildschirm auf dem Pult = 1,50 > Figur 1,45 → Pult an die Nordwand statt Regel lockern. (4) Das Migrationsskript gibt zuerst die Kollision der alten `decor`-Kacheln frei (sonst unsichtbare Hindernisse). (5) Zwei Commits in Abschnitt 4 (Nachweis nur `assets/` + Abschluss), weil das Kriterium einen reinen `assets/`-Commit verlangt. (6) Raumhülle nimmt ihre Farben ebenfalls aus der Palette. (7) Lücke gefunden und geschlossen: Modelldateien ohne Katalogeintrag wurden nicht erkannt. |
