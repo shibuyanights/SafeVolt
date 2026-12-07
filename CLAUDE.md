@@ -16,8 +16,9 @@ Konkret: Wenn ein Feature nur über ein Textfenster mit Antwortoptionen funktion
 
 ## Architektur-Invarianten (nicht verhandelbar)
 
-- **`packages/core` importiert niemals Phaser, React oder DOM-APIs.** Der Core ist ein deterministischer Reducer: `(State, Command) → (State, Event[])`. Alles Spielrelevante (Quests, Inventar, Simulation, Assessment) lebt dort und ist headless testbar.
-- **Phaser und React sind Views.** Sie senden Commands und rendern State. Keine Spiellogik in Scenes oder Komponenten.
+- **`packages/core` importiert niemals Three.js, React oder DOM-APIs.** Der Core ist ein deterministischer Reducer: `(State, Command) → (State, Event[])`. Alles Spielrelevante (Quests, Inventar, Simulation, Assessment) lebt dort und ist headless testbar.
+- **Die 3D-Ansicht (Three.js) und React sind Views.** Sie senden Commands und rendern State. Keine Spiellogik in der Ansicht oder in Komponenten.
+- **Kollision und Bewegung sind reine, getestete Funktionen** ohne Three.js- und DOM-Import (`apps/game/src/world/`). Die Ansicht stellt Positionen nur dar.
 - **Missionen sind Daten.** Eine neue Mission darf keine Änderung in `packages/core` erfordern. Braucht sie eine, ist das ein Engine-Feature mit eigenem Arbeitspaket – kein `if (missionId === ...)`.
 - **Zufall nur über den Seed-RNG im State.** Kein `Math.random()`, kein `Date.now()` im Core.
 - **Jede Zustandsänderung erzeugt ein Event.** Assessment und Analytics lesen ausschliesslich Events.
@@ -35,7 +36,8 @@ Konkret: Wenn ein Feature nur über ein Textfenster mit Antwortoptionen funktion
 
 | Bereich | Wahl |
 |---|---|
-| Spiel | Phaser 4, TypeScript (strict), Vite |
+| Spiel | Three.js (WebGL 2), TypeScript (strict), Vite – feste, nur geneigte Orthokamera, Toon-Material ohne Umrisse (ADR-0015, ADR-0016) |
+| 3D-Modelle | glTF/GLB nur CC0 (Lizenz pro Modell geprüft, ungenutzte Animationen entfernt) + eigene Requisiten als `parts`-YAML; Katalog in `assets/models/` |
 | UI-Overlay, Dashboard | React |
 | Schemas | Zod (→ JSON Schema für Editor-Support) |
 | Content | YAML in `content/`, Build nach JSON |
@@ -47,12 +49,12 @@ Konkret: Wenn ein Feature nur über ein Textfenster mit Antwortoptionen funktion
 ## Repo-Struktur (Ziel)
 
 ```
-apps/game/          Phaser-Scenes, Input, React-Overlay (HUD, Dialog, Inventar, Journal)
+apps/game/          3D-Weltansicht (Three.js), Input, React-Overlay (HUD, Dialog, Inventar, Journal, Nahansicht)
 apps/dashboard/     Lehrpersonen-Dashboard (React)
 packages/core/      Headless-Engine: state, commands, quest, dialogue, inventory, sim, assessment
 packages/schema/    Zod-Schemas für Content und Events
 content/            missions/, dialogues/, items/, npcs/, hazards/, installations/, curriculum/
-assets/             maps/, sprites/, audio/ + LICENSES.md
+assets/             maps/, models/, audio/ + LICENSES.md
 services/api/       FastAPI (ab M6)
 tools/              content-validator, playthrough-runner
 docs/
@@ -83,5 +85,5 @@ Code, Bezeichner, Commits: Englisch. Spieltexte und Fachinhalte: Deutsch, Schwei
 
 - Kein ECS-Framework, kein State-Management-Framework, kein generischer Plugin-Mechanismus «auf Vorrat».
 - Kein Backend-Code vor Meilenstein M6.
-- Keine Features aus den Non-Goals (Multiplayer, 3D, KI-Dialoge, Mobile, Wirtschaftssimulation, Content-Editor).
-- Keine Assets ohne Eintrag in `assets/LICENSES.md`.
+- Keine Features aus den Non-Goals (Multiplayer, freie Kamera oder offene 3D-Welt, KI-Dialoge, Mobile, Wirtschaftssimulation, Content-Editor). Die Welt ist 3D, aber mit fester Kamera und abgeschlossenen Räumen.
+- Keine Assets ohne Eintrag in `assets/LICENSES.md`. Fremde Modelle nur CC0; Signalfarben nur an Sicherheitsrelevantem.

@@ -4,6 +4,8 @@ Browserbasiertes Serious Game zur Arbeitssicherheit in der beruflichen Grundbild
 
 Kein Quiz mit Spielgrafik: Bewertet wird, was man in der Spielwelt **tut**.
 
+Die Welt ist Low-Poly-3D mit Cel-Shading und fester Kamera schräg von oben – keine freie Kamera, keine offene 3D-Welt.
+
 **Status:** Meilenstein M0 – Monorepo und Tooling stehen, noch keine Spiellogik. Siehe [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Entwicklung
@@ -44,7 +46,7 @@ pnpm content:schemas   # Editor-Schemas nach Schema-Änderungen neu erzeugen
 
 ## Geplanter Stack
 
-Phaser 4 · TypeScript · Vite · React (UI-Overlay, Dashboard) · Tiled · YAML-Content · FastAPI · PostgreSQL · Docker Compose. Vollständig self-hosted, keine kostenpflichtigen externen Dienste.
+Three.js · TypeScript · Vite · React (UI-Overlay, Dashboard) · Tiled · glTF (CC0) · YAML-Content · FastAPI · PostgreSQL · Docker Compose. Vollständig self-hosted, keine kostenpflichtigen externen Dienste.
 
 ## Wichtige Hinweise
 

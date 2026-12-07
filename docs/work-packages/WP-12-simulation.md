@@ -1,6 +1,6 @@
 # WP-12 – Simulation Engine
 
-**Meilenstein:** M5 · **Abhängigkeiten:** WP-02, WP-06 (kann parallel zu WP-10/11 laufen)
+**Meilenstein:** M5 · **Abhängigkeiten:** WP-02, WP-06, WP-22 (Ansicht; Core-Teil kann parallel zu WP-10/11 laufen)
 
 ## Ziel
 Schaltnetz-Simulation gemäss ADR-0005 als Core-Modul mit Anlagenansicht.
@@ -15,7 +15,12 @@ Schaltnetz-Simulation gemäss ADR-0005 als Core-Modul mit Anlagenansicht.
 - Varianten einer Installation (z. B. zweite Einspeisung).
 
 ## Umfang – View
-- `InstallationScene`: Frontansicht der Verteilung, bedienbare Schaltgeräte, Anwenden von Inventargegenständen per Auswahl + Klick/Taste; Schema an der Tür als untersuchbares Objekt.
+- **Anlagenansicht** nach dem Ansatz der Nahansichten (WP-22, ADR-0016):
+  - Frontansicht der Verteilung als 3D-Ansicht desselben Modells im DOM-Overlay, feste Kamera.
+  - Schaltgeräte, Schlösser und Schilder sind benannte Modellteile, bedienbar per Auswahl mit Tastatur oder Maus (Raycast).
+  - Inventargegenstände werden per Auswahl plus Klick/Taste angewendet.
+  - Das Schema an der Tür ist ein untersuchbares Objekt.
+- Ersetzt die frühere `InstallationScene` (Phaser, ADR-0002 → ADR-0015).
 - Keine Anzeige des Spannungszustands ausser über den Prüfer.
 
 ## Nicht im Umfang

@@ -1,6 +1,6 @@
 # ADR-0008: 16-px-Welt plus hochaufgelöste Nahansichten
 
-**Status:** vorgeschlagen · **Datum:** 2026-12-04
+**Status:** ersetzt durch [ADR-0016](0016-lowpoly-cel-shading.md) · **Datum:** 2026-12-04
 
 ## Kontext
 

@@ -4,7 +4,7 @@
 
 | Vorschlag | Urteil | Begründung |
 |---|---|---|
-| Phaser.js | **behalten, Version 4** | Phaser 4 ist seit April 2026 stabil; API weitgehend wie v3, Tiled-Support, Arcade Physics für Kollision reicht. Kein Grund für Godot/Unity (Web-Export schwerer, kein TS-Core-Sharing). |
+| Phaser.js | **ersetzt durch Three.js** (2026-12-07, ADR-0015) | Zunächst Phaser 4 (ADR-0002, bis WP-04 umgesetzt). Mit dem Entscheid für Low-Poly-3D (ADR-0016) rendert Three.js die Welt; Kollision ist eine eigene reine Funktion statt Arcade Physics. Godot/Unity weiterhin verworfen (Web-Export schwerer, kein TS-Core-Sharing). |
 | TypeScript, Vite | behalten | Strict Mode. Core und Content-Schemas teilen Typen. |
 | React | **behalten, aber klar begrenzt** | Für Dashboard und für das UI-Overlay im Spiel (Dialog, Inventar, Journal). Nicht für Spielwelt. Siehe ADR-0002. |
 | Tiled | behalten | Räume, Kollision, Objekt-Layer mit IDs, die auf Content verweisen. |
@@ -27,8 +27,9 @@
 │                                                          │
 │  apps/game                                               │
 │  ┌──────────────┐   Commands    ┌─────────────────────┐  │
-│  │ Phaser Scenes│──────────────▶│   packages/core     │  │
-│  │ (Welt, Input)│               │                     │  │
+│  │ 3D-Ansicht   │──────────────▶│   packages/core     │  │
+│  │ (Three.js,   │               │                     │  │
+│  │  Input)      │               │                     │  │
 │  ├──────────────┤◀──────────────│  State + Reducer    │  │
 │  │ React Overlay│  State/Events │  quest · dialogue   │  │
 │  │ (HUD, Dialog,│               │  inventory · sim    │  │
@@ -50,7 +51,7 @@
                                    └───────────────────┘
 ```
 
-`packages/core` ist reines TypeScript ohne Abhängigkeit zu Phaser, React oder DOM:
+`packages/core` ist reines TypeScript ohne Abhängigkeit zu Three.js, React oder DOM:
 
 ```ts
 type Step = (state: GameState, cmd: Command, content: Content) =>
@@ -83,14 +84,41 @@ Was **nicht** im Core liegt: Position der Spielfigur pro Frame, Kollision, Anima
 | `assessment` | Evidenzregeln → Beobachtungen → Kompetenzprofil | Assessment Engine |
 | `progression` | Vertrauen, Betriebssicherheit, Karrierestufe, Achievements | Progression System |
 
-Rendering, physisches World-/Entity-Management und Input liegen in `apps/game` (Phaser). Learning Analytics liegt in `services/api` + `apps/dashboard`. Content Definitions in `content/` + `packages/schema`.
+Rendering, physisches World-/Entity-Management und Input liegen in `apps/game` (Three.js-Ansicht, Kollision als reine Funktion). Learning Analytics liegt in `services/api` + `apps/dashboard`. Content Definitions in `content/` + `packages/schema`.
 
 ## 4. View-Schicht (`apps/game`)
 
-- **Scenes:** `BootScene` (Assets, Content laden), `WorldScene` (eine Scene für alle Räume; Räume sind Tiled-Maps, Wechsel per Türobjekt), `InspectScene` (Nahansicht), `InstallationScene` (Anlagenansicht).
-- **Tiled-Konvention:** Layer `ground`, `walls`, `decor`, `collision`, Objekt-Layer `entities`. Jedes Objekt hat `ref` (Content-ID) oder `slot` (Gefahren-Slot-ID). Die Karte enthält keine Logik.
-- **Bridge:** Ein dünner Store (`useSyncExternalStore`) macht den Core-State für React lesbar. React und Phaser sprechen nie direkt miteinander, nur über Commands/State.
-- **UI-Overlay in React/DOM:** Dialog, Inventar, Journal, HUD. Begründung: viel deutscher Text, Umlaute, Skalierung, Tastaturbedienung – im DOM billig, in Phaser teuer. Risiko «EdTech-Look» wird über Art Direction gelöst (Pixel-Rahmen als `border-image`, Bitmap-Font, kein UI-Kit).
+Stand seit dem 3D-Entscheid (ADR-0015, ADR-0016; Umsetzung WP-19 bis WP-23).
+
+- **3D-Weltansicht (Three.js):**
+  - **Eine Ansicht für alle Räume;** ein Raum entsteht aus seiner Tiled-Map, der Wechsel läuft über Türobjekte.
+  - **Kamera:** fest, orthografisch, nur geneigt, nicht seitlich gedreht. Bildschirmachsen = Kartenachsen; keine Kamerasteuerung.
+  - **Licht und Stil:** Toon-Material ohne Umrisslinien, Halbkugel-Licht und gerichtetes Licht; die Tageszeit ist eine Lichtfarbe.
+  - **Gezeigter Raum:** immer `state.player.room`. Türen *fragen* den Core nur (`enter_room`).
+- **Bewegung, Kollision, Fokus:**
+  - Reine Funktionen in `apps/game/src/world/` ohne Three.js- und DOM-Import: `velocityFor`, `cornerAssist`, Kollision gegen die `collision`-Kacheln, `pickFocus`.
+  - Die Spielerposition wird in Map-Pixeln geführt (Fuss-Hitbox 10 × 6 px); die Ansicht stellt sie nur dar.
+  - Das fokussierte Objekt wird aufgehellt.
+- **Tiled-Konvention (3D):**
+  - Layer `ground`, `walls`, `collision`, Objekt-Layer `entities`.
+  - Wände entstehen nach der Wandregel aus `walls`: dünne Scheiben an Kanten zum Boden; Wände auf der Kameraseite sind abgeschnitten, Türen darin haben Schwelle und Bodenmarkierung.
+  - Objekte im Layer `entities`:
+    - Möbel als Objekte mit `model` und `rotation`;
+    - Weltobjekte mit `ref` (Content-ID) oder `slot` (Gefahren-Slot-ID);
+    - NPC-Standorte mit `npc`.
+  - Die Karte enthält keine Logik. Details: `assets/maps/README.md`.
+- **Modelle:**
+  - Katalog `assets/models/catalog.yaml` mit glTF-Einträgen (nur CC0, umgefärbt über eine Material→Palette-Zuordnung, nur benötigte Animationen) und `parts`-Einträgen (eigene Requisiten aus wenigen Grundkörpern).
+  - Zustände schalten benannte Teile ein oder aus; Defekte sind nur in der Nahansicht sichtbar (Kontext knowledge, ADR-0013).
+- **Qualitätsstufen:**
+  - «voll» mit echten Schatten, «leicht» mit weichem Schattenfleck unter Figuren und Möbeln.
+  - Automatisch nach gemessener Bildrate gewählt, manuell umstellbar.
+  - Eine Ansichtseinstellung: nicht im Core, keine Events.
+- **Nahansicht und Anlagenansicht:** eigene 3D-Ansicht desselben Modells im DOM-Overlay mit fester Kamera, freiem Prüf-Cursor und Raycast auf Modellteile (WP-22, WP-12). Die Welt läuft dahinter weiter.
+- **Bridge:** Ein dünner Store (`useSyncExternalStore`) macht den Core-State für React lesbar. React und die 3D-Ansicht sprechen nie direkt miteinander, nur über Commands/State.
+- **UI-Overlay in React/DOM:** Dialog, Inventar, Journal, HUD, Nahansicht-Rahmen.
+  - Begründung: viel deutscher Text, Umlaute, Skalierung, Tastaturbedienung – im DOM billig, im WebGL-Canvas teuer.
+  - Risiko «EdTech-Look»: wird über den Oberflächenstil (WP-23) und die Art Direction (`ASSET_STRATEGY.md` §1) gelöst; kein UI-Kit.
 
 ## 5. Persistenz
 
@@ -116,13 +144,14 @@ Der Persistence Adapter ist ein Interface mit zwei Implementierungen; der Core k
 
 | Thema | Problem | Ansatz |
 |---|---|---|
-| Phaser 4 ist jung | Weniger Beispiele/Plugins als v3, Tooling teils noch v3-zentriert | Nur Kern-Features nutzen (Tilemap, Sprites, Arcade, Kamera). In WP-03 früh verifizieren; Fallback v3 ohne Core-Änderung möglich, weil der Core Phaser nicht kennt |
-| Pixel-Art-Skalierung | Unscharfe Darstellung, DOM-Overlay passt nicht zur Canvas-Skalierung | Ganzzahlige Skalierung, `pixelArt: true`, Overlay skaliert über dieselbe CSS-Variable |
-| Zwei Renderwelten (Canvas + DOM) | Fokus/Input-Konflikte | Input-Modus im State (`world`, `dialogue`, `inspect`, `menu`); Phaser ignoriert Tasten ausserhalb `world` |
+| 3D-Leistung auf Schulgeräten | Bei schwacher Grafik sinkt die Bildrate deutlich (Spike: 21–45 fps bei Software-Rendering, 2D 60 fps) | Qualitätsstufen «voll»/«leicht» mit automatischer Wahl, keine Umrisslinien, zusammengeführte Geometrie, komprimierte Modelle; ≥ 30 fps auf «leicht» auf dem Referenzgerät als Akzeptanzkriterium (WP-21, T4) |
+| Verdeckung in 3D | Wände und hohe Möbel verdecken Figur und Boden | Wände auf der Kameraseite abgeschnitten; Türen darin mit Schwelle und Bodenmarkierung (WP-19); Raumgestaltung ohne hohe Möbel vor der Kamera |
+| Zwei Renderwelten (Canvas + DOM) | Fokus/Input-Konflikte | Input-Modus im State (`world`, `dialogue`, `inspect`, `menu`); die 3D-Ansicht nimmt Tasten nur an, wenn der Weltmodus beim Tastendruck schon aktiv war (ADR-0015) |
+| WebGL in CI | Headless-Browser rendern in Software, E2E werden langsam | E2E in CI auf Stufe «leicht» und kleiner Auflösung; Laufzeit in `PROGRESS.md` beobachten (WP-19) |
 | Content-Fehler | Tippfehler in IDs brechen Missionen zur Laufzeit | `content:check` prüft Schema **und** Referenzen (jede ID existiert, jedes Tiled-`ref` hat Content, jede Mission ist per Playthrough lösbar) |
 | Save-Kompatibilität | Content-Änderung macht Saves ungültig | `content_version` (Content-Hash) im Snapshot; im Produktions-Build bei Bruch Neustart statt Migration (MVP). Im Dev-Modus wird der Spielstand an den Content angeglichen und eine Warnung ausgegeben, weil jede Content-Änderung den Hash ändert (WP-06) |
 | Bedingungs-DSL wuchert | Wird zur Programmiersprache | Fester, kleiner Operatorensatz; was nicht ausdrückbar ist, wird ein benannter Core-Check (z. B. `sim.isolated(node)`), kein neuer Operator |
-| Schulnetz | Proxy, alte Geräte, kein Audio | Keine externen Requests, Bundle < 15 MB, WebGL-Check beim Start, Audio optional |
+| Schulnetz | Proxy, alte Geräte, kein Audio | Keine externen Requests, Bundle < 15 MB (Modelle komprimiert), WebGL-2-Check beim Start, Audio optional |
 | Datenschutz | Minderjährige, Verhaltensdaten | Pseudonyme, Datenminimierung, Löschfunktion pro Klasse, Hosting an der Schule (ADR-0007) |
 
 ## 9. Bewusst nicht gebaut

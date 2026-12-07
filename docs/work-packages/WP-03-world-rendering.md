@@ -1,5 +1,7 @@
 # WP-03 – Welt und Rendering
 
+> **Ersetzt durch [WP-19](WP-19-3d-world.md)** (3D-Welt, ADR-0015). Dieses Paket bleibt als Protokoll des 2D-Stands unverändert.
+
 **Meilenstein:** M1 · **Abhängigkeiten:** WP-00
 
 ## Ziel

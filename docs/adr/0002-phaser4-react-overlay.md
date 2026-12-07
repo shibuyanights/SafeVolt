@@ -1,6 +1,6 @@
 # ADR-0002: Phaser 4 für die Welt, React/DOM für das UI
 
-**Status:** vorgeschlagen · **Datum:** 2026-12-04
+**Status:** ersetzt durch [ADR-0015](0015-threejs-3d-world.md) · **Datum:** 2026-12-04
 
 ## Kontext
 

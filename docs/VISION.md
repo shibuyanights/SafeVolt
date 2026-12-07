@@ -2,7 +2,7 @@
 
 ## Ein Satz
 
-SafeVolt ist ein Top-down-Pixel-Art-Spiel, in dem Lernende einen Berufsalltag in einem Elektrobetrieb erleben und Arbeitssicherheit dadurch lernen, dass sichere Entscheidungen die einzige Art sind, im Spiel voranzukommen.
+SafeVolt ist ein Low-Poly-3D-Spiel mit Cel-Shading und fester Kamera schräg von oben, in dem Lernende einen Berufsalltag in einem Elektrobetrieb erleben und Arbeitssicherheit dadurch lernen, dass sichere Entscheidungen die einzige Art sind, im Spiel voranzukommen.
 
 ## Problem
 
@@ -25,6 +25,7 @@ Arbeitssicherheit wird in der Berufsfachschule überwiegend deklarativ vermittel
 - Kein Ersatz für Instruktion im Lehrbetrieb, üK oder das Lehrmittel. Deklaratives Wissen (z. B. Aufbau der EKAS) wird im Spiel verankert, aber nicht abschliessend geprüft – siehe `CURRICULUM_MAPPING.md`, Abschnitt «Ehrliche Grenzen».
 - Keine Zertifizierung, kein summatives Prüfungsinstrument.
 - Kein Simulator für reale Schalthandlungen.
+- Keine freie Kamera und keine offene 3D-Welt: Die Darstellung ist 3D, die Kamera ist fest und die Welt besteht aus wenigen abgeschlossenen Räumen.
 
 ## Designprinzipien
 

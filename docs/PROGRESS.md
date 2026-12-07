@@ -4,8 +4,8 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 fertig (eingeschränkt, siehe T13). WP-01 offen.
-**Nächster Schritt:** WP-05 (Dialoge, inkl. Melden-Oberfläche, mit Dialog- und NPC-Schema) ‖ WP-07 (Quest Engine, mit Missions-Schema). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
+**Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 fertig (eingeschränkt, siehe T13). WP-01 offen. **Entscheid 2026-12-07:** Die Welt wird Low-Poly-3D mit Cel-Shading (Three.js) statt 2D-Pixel-Art (ADR-0015, ADR-0016); Umbau in WP-19 bis WP-23.
+**Nächster Schritt:** WP-19 (3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel). Reihenfolge danach: WP-20 → WP-21 → WP-22 → WP-05 → WP-08 → WP-07 → WP-09 → WP-10 → WP-23 → Playtest M3. Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4) – spätestens für WP-21 nötig.
 
 ## Meilensteine
 
@@ -13,7 +13,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
 | M1 | Walking Skeleton | erreicht (fps-Messung T4 offen) |
-| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt) |
+| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt; Umbau 3D WP-19–22 geplant) |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
 | M5 | Mission 03 | offen |
@@ -27,7 +27,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 00 | Repo, Tooling, CI | fertig | 2026-12-04 |
 | 01 | Fachvalidierung und Rechteklärung | offen | |
 | 02 | Core: State, Commands, Events, Save | fertig | 2026-12-04 |
-| 03 | Welt und Rendering | fertig, fps auf Referenzgerät offen (T4) | 2026-12-04 |
+| 03 | Welt und Rendering (2D) | fertig, **ersetzt durch WP-19** | 2026-12-04 |
 | 04 | Interaktion und Nahansicht | fertig | 2026-12-04 |
 | 05 | Dialogue Engine | offen | |
 | 06 | Content-Pipeline | fertig (eingeschränkt, T13) | 2026-12-07 |
@@ -43,6 +43,11 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 16 | Lehrpersonen-Dashboard | offen | |
 | 17 | Grafik, Audio, UI-Feinschliff | offen | |
 | 18 | Playtests und Pilot | offen | |
+| 19 | 3D-Welt: Ansicht, Kamera, Kollision, Raumwechsel | offen (nächstes) | |
+| 20 | Modelle und Kartenkonvention 3D | offen | |
+| 21 | Figuren, NPCs und Qualitätsstufen | offen | |
+| 22 | Nahansichten aus 3D-Modellen | offen | |
+| 23 | Oberflächenstil | offen | |
 
 ## Offene Entscheidungen (brauchen den Auftraggeber)
 
@@ -52,7 +57,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | D2 | Wer übernimmt die Fachvalidierung (V1–V11)? | M0 | eine Fachlehrperson Elektro + eine Person aus einem Lehrbetrieb |
 | D3 | Zielberuf und Lehrjahr? Mapping auf alten oder neuen Bildungsplan? | M2 | beides führen, neuer Bildungsplan massgebend für Lehrbeginn ab 2026 |
 | D4 | Was darf die Spielfigur in Mission 03 selbst ausführen (V3)? | vor WP-13 | Freischalten unter Aufsicht nach ausdrücklicher Berechtigung; fachlich bestätigen lassen |
-| D5 | Wer produziert die Grafik? Budget? | M2 | siehe `ASSET_STRATEGY.md` §5 |
+| D5 | Wer gestaltet? Budget? | M2 | seit ADR-0016 überwiegend Auswahl und Umfärben von CC0-Modellen plus `parts`-Requisiten; Aufwand nach WP-21 neu schätzen, siehe `ASSET_STRATEGY.md` §5 |
 | D6 | Repository öffentlich oder privat? | vor erstem Asset-Kauf | privat bis Pilot |
 | D7 | Hosting und Datenschutz: Schulserver? Wer ist verantwortlich? | vor M6 | Hosting an der Schule, Abstimmung mit Schulleitung |
 | D8 | Playtest-Zugang: welche Klasse, wann? | M2 | Termin für M3 früh fixieren |
@@ -64,12 +69,14 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T1 | Debug-Zugang (`window.safevolt`, `?debug`) für den Pilot-Build abschalten: `VITE_ENABLE_DEBUG=false` setzen und prüfen. | M7 |
 | T2 | Grösse des Event-Archivs in localStorage beobachten (ca. 5 MB Grenze); ab M6 übernimmt die API. | M6 |
 | T3 | Spielstand beim Laden nur auf Hülle und Versionen geprüft; vollständige Zod-Validierung des States mit den Schemas aus WP-06. | WP-06 |
-| T4 | Referenzgerät festlegen (Auftraggeber) und dort 60 fps messen; danach WP-03-Kriterium abhaken. | M3 |
-| T5 | Maps einmal in Tiled öffnen und prüfen (Startstand wurde per Skript erzeugt, nicht in der Tiled-Oberfläche). | WP-04 |
+| T4 | Referenzgerät festlegen (Auftraggeber) und dort messen: mindestens 30 fps auf der Qualitätsstufe «leicht» (Akzeptanzkriterium WP-21; ersetzt das 60-fps-Kriterium aus WP-03). | WP-21 |
+| T5 | Maps einmal in Tiled öffnen und prüfen (Startstand wurde per Skript erzeugt, nicht in der Tiled-Oberfläche). Erledigt sich mit der Umstellung auf die 3D-Konvention. | WP-20 |
 | T6 | Verriegelte Tür ist nur sichtbar verriegelt; ob sie passierbar ist, entscheidet künftig der Core (Interaktion/Content). | WP-04/07 |
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
 | T13 | Schemas und Prüfregeln für Missionen, Dialoge, NPCs, Items, Gefahren (inkl. Tiled-`slot`), Installationen, Evidenzregeln, dynamische Ereignisse mit dem jeweiligen Arbeitspaket ergänzen; `--release` auf von Missionen referenzierte Dateien einschränken. | WP-05/07/08/09/11/12/14 |
+| T14 | Laufzeit der E2E-Suite in CI (Stufe «leicht», kleine Auflösung) nach WP-19 hier festhalten und beobachten. | WP-19 |
+| T15 | TESTING_STRATEGY §8 nennt noch «60 fps auf einem fünfjährigen Schul-Laptop»; mit dem 3D-Entscheid gilt ≥ 30 fps auf «leicht» (WP-21). GAME_DESIGN §3.1 und §6 sprechen noch von Pixel-Art und Pixel-Rahmen. Beim nächsten Bearbeiten nachführen. | WP-21 / WP-23 |
 
 ## Validierungsstatus Fachinhalte
 
@@ -93,3 +100,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-07 | **WP-06** umgesetzt (eingeschränkt nach Vorgabe): `packages/schema` mit Zod-Schemas für Objekttypen, Texte, Räume, Lernziele, Kompetenzen, Fehlvorstellungen, `Condition`/`Effect` (gegen die Core-Typen annotiert) und Tiled-Konvention; `tools/content` als gemeinsamer Prüfkern für `pnpm content:check` (Fehlercodes, Datei:Zeile:Spalte, Vorschläge bei Tippfehlern, Referenzen inkl. Tiled-`ref`, Kontext knowledge, Abdeckung, Curriculum, Stil, `--release`), `content:build` (Bundle mit Hash als `contentVersion`) und `content:schemas` (JSON-Schemas für VS Code). Spiel lädt das Bundle über `virtual:safevolt-content` (Hot-Reload, Fehler im Vite-Overlay); handgeschriebene Prüfung aus WP-04 entfernt (T8), Raumliste nach `content/rooms.yaml` (T7). Curriculum als Content (`content/curriculum/`). CI prüft Content und Aktualität der Editor-Schemas. 23 Fixture-Fehlerfälle; 316 Unit-Tests, 18 E2E-Tests grün. |
 | 2026-12-07 | Entscheide und Abweichungen WP-06: (1) Schemas nur für bestehenden Content (T13). (2) `--release` bis WP-07 für alle Dateien mit `validation`. (3) Dev-Modus: Spielstand anderer Content-Version wird angeglichen (`adaptSaveToContent`) mit Konsolenwarnung, Produktions-Build verwirft (Vorgabe Auftraggeber; Tests für beide Fälle). (4) Statusbegriffe `assessed`/`partial`/`not_assessable` auch in CURRICULUM_MAPPING §4, ASSESSMENT_ENGINE §7 und TESTING_STRATEGY §3. (5) `core`, `schema`, `tools/content` laufen direkt unter Node (Type Stripping, `.ts`-Importe, `erasableSyntaxOnly`) – Vites `runner`-Config-Loader war veraltet und warnte beim Start; `tsx` dadurch wieder entfernt (ADR-0014). (6) Das Spielbundle enthält kein Zod (Tiled-Konstanten über `@safevolt/schema/tiled`). (7) `devContent.ts` → `worldConfig.ts` (nur noch Darstellungseinstellungen). (8) Beim Testen gefunden und behoben: ein fehlerhafter Objekttyp erzeugte in der Map-Prüfung einen verwirrenden Folgefehler «unbekannter Objekttyp». |
 | 2026-12-07 | WP-06: Editor-Unterstützung in VS Code vom Auftraggeber geprüft (T11), `content:check` in CI grün (T12); Kriterien 3 und 4 abgehakt. |
+| 2026-12-07 | Spike `spike/3d-view` (Wegwerfcode, nicht gemergt, Branch bleibt als Referenz): Lager als Low-Poly-3D mit Cel-Shading in Three.js, Core unverändert, Leiter-Interaktion funktioniert. Auswertung mit Messwerten und Vergleichsbildern in `docs/spikes/3d-view.md` auf dem Branch. Ergebnis: optisch deutlicher Gewinn; Hauptrisiko Leistung auf schwacher Grafik (Software-Rendering 21–45 fps, 2D 60 fps). |
+| 2026-12-07 | **Entscheid Darstellung:** Low-Poly-3D mit Cel-Shading (Three.js) statt 2D-Pixel-Art (Phaser). ADR-0015 ersetzt ADR-0002, ADR-0016 ersetzt ADR-0008. Vorgaben: Kamera fest, orthografisch, nur geneigt; Bewegung, Türhilfe und Fokus entlang der Kartenachsen; Kollision als reine Funktion; keine Umrisslinien; Qualitätsstufen «voll»/«leicht» mit automatischer Wahl; Fokus durch Aufhellen; Tiled bleibt Kartenquelle mit 3D-Konvention; Modelle nur CC0 mit Prüfung pro Modell, eigene Requisiten als `parts`-YAML; Nahansichten aus denselben Modellen. Planung: WP-19 (ersetzt WP-03) bis WP-23; CLAUDE.md, ASSET_STRATEGY, TECHNICAL_ARCHITECTURE §4, ROADMAP, WP-12, WP-17, README und VISION nachgeführt (Non-Goal präzisiert: keine freie Kamera, keine offene 3D-Welt). |
