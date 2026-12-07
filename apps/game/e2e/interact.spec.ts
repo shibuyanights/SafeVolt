@@ -117,7 +117,7 @@ test('the mouse works in the close-up too', async ({ page }) => {
   await expect(page.getByTestId('closeup-text')).toContainText('Holme: Gerade, keine Risse.');
 });
 
-test('tagging changes the world sprite; confirming with E does not reopen the menu', async ({
+test('tagging shows the tag on the model; confirming with E does not reopen the menu', async ({
   page,
 }) => {
   await openWorld(page);
@@ -131,7 +131,7 @@ test('tagging changes the world sprite; confirming with E does not reopen the me
   expect(await view(page)).toBeNull();
   expect((await probe(page)).entities['ladder.storage_1']).toMatchObject({
     state: 'tagged',
-    frame: 3,
+    parts: expect.arrayContaining(['tag']),
   });
 
   await page.keyboard.press('KeyE');
@@ -139,7 +139,7 @@ test('tagging changes the world sprite; confirming with E does not reopen the me
   await page.keyboard.press('Escape');
 });
 
-test('the world sprite does not reveal a hidden defect (criterion 5)', async ({ page }) => {
+test('the world model does not reveal a hidden defect (criterion 5)', async ({ page }) => {
   await openWorld(page);
   await walkToLadder(page);
   const before = (await probe(page)).entities['ladder.storage_1'];
@@ -149,5 +149,9 @@ test('the world sprite does not reveal a hidden defect (criterion 5)', async ({ 
     variant: 'cracked_rung',
   });
   expect((await probe(page)).entities['ladder.storage_1']).toEqual(before);
-  expect(before).toEqual({ state: 'default', frame: 2, visible: true });
+  expect(before).toEqual({
+    state: 'default',
+    visible: true,
+    parts: ['foot', 'ladder', 'rail', 'rung'],
+  });
 });

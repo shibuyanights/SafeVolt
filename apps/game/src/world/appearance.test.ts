@@ -2,7 +2,7 @@ import { createEngine, createInitialState, type GameState } from '@safevolt/core
 import { describe, expect, it } from 'vitest';
 import { loadGameContent } from '../content';
 import { debugCommands } from '../debug';
-import { dayPhaseLight, entityAppearance } from './appearance';
+import { dayPhaseLight, entityAppearance, visibleParts } from './appearance';
 
 const game = loadGameContent();
 const engine = createEngine({ commands: debugCommands });
@@ -27,21 +27,27 @@ const look = (ref: string, state: GameState) => {
 };
 
 describe('entityAppearance', () => {
-  it('uses the default frame without facts', () => {
-    expect(look('door.storage', initial)).toEqual({ state: 'default', frame: 0, visible: true });
+  it('changes no parts without facts', () => {
+    expect(look('door.storage', initial)).toEqual({
+      state: 'default',
+      visible: true,
+      show: [],
+      hide: [],
+    });
   });
 
   it('follows facts about the ref', () => {
     const state = apply({ key: 'door.storage.locked', value: true });
-    expect(look('door.storage', state)).toEqual({ state: 'locked', frame: 1, visible: true });
+    expect(look('door.storage', state)).toEqual({
+      state: 'locked',
+      visible: true,
+      show: ['padlock'],
+      hide: [],
+    });
     expect(look('door.office', state).state).toBe('default');
     expect(
       look('ladder.storage_1', apply({ key: 'ladder.storage_1.tagged', value: true })),
-    ).toEqual({
-      state: 'tagged',
-      frame: 3,
-      visible: true,
-    });
+    ).toMatchObject({ state: 'tagged', show: ['tag'] });
   });
 
   it('hides with <ref>.hidden', () => {
@@ -62,6 +68,34 @@ describe('entityAppearance', () => {
         expect(look(ref, state), `${ref} as ${variant}`).toEqual(look(ref, initial));
       }
     }
+  });
+});
+
+describe('visibleParts', () => {
+  const ladder = game.objects['ladder'];
+  const parts = ['ladder', 'rail', 'foot', 'rung', 'tag'];
+
+  it('hides parts that only a state shows (the tag) until that state matches', () => {
+    if (!ladder) throw new Error('no ladder');
+    const plain = visibleParts(parts, ladder, look('ladder.storage_1', initial));
+    expect([...plain].sort()).toEqual(['foot', 'ladder', 'rail', 'rung']);
+    const tagged = visibleParts(
+      parts,
+      ladder,
+      look('ladder.storage_1', apply({ key: 'ladder.storage_1.tagged', value: true })),
+    );
+    expect(tagged.has('tag')).toBe(true);
+  });
+
+  it('applies hide on top', () => {
+    if (!ladder) throw new Error('no ladder');
+    const visible = visibleParts(parts, ladder, {
+      state: 'x',
+      visible: true,
+      show: [],
+      hide: ['rung'],
+    });
+    expect(visible.has('rung')).toBe(false);
   });
 });
 

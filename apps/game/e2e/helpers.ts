@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 export interface Probe {
   room: string | null;
   player: { x: number; y: number; facing: string };
-  entities: Record<string, { state: string; frame: number; visible: boolean }>;
+  entities: Record<string, { state: string; visible: boolean; parts: string[] }>;
   focus: string | null;
   fps: number;
   quality: string;

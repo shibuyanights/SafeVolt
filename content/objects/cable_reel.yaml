@@ -5,10 +5,10 @@ source: 'GAME_DESIGN.md §1 (Kabelrollen) und §3.1 (Kabel, Stecker)'
 validation: draft
 name: Kabelrolle
 world:
-  frame: 4
+  model: cable_reel
   states:
     - flag: tagged
-      frame: 5
+      show: [tag]
 inspect:
   image: cable_reel.png
   area: [22, 22, 136, 76]

@@ -2,8 +2,6 @@ import { z } from 'zod';
 import { FileName, Id, RectTuple, Source, Text, Validation } from './common.ts';
 import { Condition, Effect } from './condition.ts';
 
-const Frame = z.int().nonnegative();
-
 const PointState = z.strictObject({
   /** Neutral observation shown after checking (no right/wrong). */
   text: Text,
@@ -20,10 +18,19 @@ const Point = z.strictObject({
   states: z.record(Id, PointState),
 });
 
-/** Appearance rule: `flag` is short for `{ fact: "{ref}.<flag>", eq: true }`. */
+/** Named model parts a state shows or hides (`assets/models/catalog.yaml`). */
+const PartChange = {
+  show: z.array(Id).min(1).exactOptional(),
+  hide: z.array(Id).min(1).exactOptional(),
+};
+
+/**
+ * Appearance rule: `flag` is short for `{ fact: "{ref}.<flag>", eq: true }`. Parts named in
+ * any rule's `show` are hidden until a matching rule shows them (WP-20).
+ */
 const AppearanceRule = z.union([
-  z.strictObject({ flag: Id, frame: Frame }),
-  z.strictObject({ when: Condition, frame: Frame, name: Id.exactOptional() }),
+  z.strictObject({ flag: Id, ...PartChange }),
+  z.strictObject({ when: Condition, name: Id.exactOptional(), ...PartChange }),
 ]);
 
 const Verb = z.union([
@@ -47,7 +54,8 @@ export const ObjectType = z.strictObject({
   source: Source,
   validation: Validation,
   name: Text,
-  world: z.strictObject({ frame: Frame, states: z.array(AppearanceRule).exactOptional() }),
+  /** Look in the world: a model of the catalogue and its states (WP-20). */
+  world: z.strictObject({ model: Id, states: z.array(AppearanceRule).exactOptional() }),
   inspect: z
     .strictObject({
       image: FileName,

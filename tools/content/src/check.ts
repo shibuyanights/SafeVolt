@@ -33,7 +33,7 @@ import { join } from 'node:path';
 import type { z } from 'zod';
 import { suggest, type Issue, type IssueCode } from './issues.ts';
 import { checkModels, type ModelsResult } from './models.ts';
-import { pngWidth, readJson, readYaml, strings, type Path, type SourceFile } from './source.ts';
+import { readJson, readYaml, strings, type Path, type SourceFile } from './source.ts';
 
 export interface CheckOptions {
   /** Repository root containing `content/` and `assets/`. */
@@ -50,9 +50,6 @@ export interface CheckResult {
 
 /** Check points together must cover at least this share of the object's area (WP-04). */
 export const MIN_POINT_COVERAGE = 0.75;
-/** World sprite sheet for objects: 16 px frames side by side (placeholder until WP-17). */
-export const OBJECT_SPRITES = 'assets/sprites/placeholder/objects.png';
-const FRAME_SIZE = 16;
 
 export function checkContent(options: CheckOptions): CheckResult {
   const result = checkUnsorted(options);
@@ -111,8 +108,6 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
   const models = checkModels(root, issues, report, parse);
 
   // --- Object types --------------------------------------------------------------------
-  const spriteWidth = pngWidth(root, OBJECT_SPRITES);
-  const frameCount = spriteWidth === undefined ? undefined : Math.floor(spriteWidth / FRAME_SIZE);
   const objectTypes: Record<string, ObjectTypeDef> = {};
   const objectViews: Record<string, ObjectView> = {};
   const images = new Set<string>();
@@ -131,7 +126,7 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
       );
       continue;
     }
-    const compiled = compileObjectType(parsed, source, report, root, frameCount);
+    const compiled = compileObjectType(parsed, source, report, root, models);
     if (!compiled) continue;
     objectTypes[parsed.id] = compiled.def;
     objectViews[parsed.id] = compiled.view;
@@ -444,7 +439,7 @@ function compileObjectType(
   source: SourceFile,
   report: (source: SourceFile, path: Path, code: IssueCode, message: string) => void,
   root: string,
-  frameCount: number | undefined,
+  models: ModelsResult,
 ): { def: ObjectTypeDef; view: ObjectView; images: string[] } | null {
   let ok = true;
   const fail = (path: Path, code: IssueCode, message: string) => {
@@ -457,15 +452,25 @@ function compileObjectType(
       fail(path, 'E_MISSING_FILE', `Bild assets/inspect/${file} fehlt`);
     images.push(file);
   };
-  const frame = (value: number, path: Path) => {
-    if (frameCount !== undefined && value >= frameCount) {
-      fail(
-        path,
-        'E_FRAME',
-        `Frame ${value} gibt es nicht (${OBJECT_SPRITES} hat ${frameCount} Frames)`,
-      );
-    }
-  };
+  const modelIds = Object.keys(models.catalog?.models ?? {});
+  if (models.catalog && !models.catalog.models[y.world.model]) {
+    fail(
+      ['world', 'model'],
+      'E_UNKNOWN_REF',
+      `unbekanntes Modell "${y.world.model}"${suggest(y.world.model, modelIds)}`,
+    );
+  }
+  const partNames = models.partNames.get(y.world.model);
+  const parts = (names: readonly string[] | undefined, path: Path) =>
+    (names ?? []).forEach((name, i) => {
+      if (partNames && !partNames.has(name)) {
+        fail(
+          [...path, i],
+          'E_UNKNOWN_REF',
+          `Modell ${y.world.model} hat keinen Teil "${name}"${suggest(name, partNames)}`,
+        );
+      }
+    });
   /** Knowledge context only, known checks only, `{ref}` as the only placeholder. */
   const knowledgeCondition = (condition: Condition, path: Path) => {
     placeholders(condition, path);
@@ -498,14 +503,15 @@ function compileObjectType(
     }
   };
 
-  frame(y.world.frame, ['world', 'frame']);
   const worldStates: AppearanceRule[] = (y.world.states ?? []).map((rule, i) => {
-    frame(rule.frame, ['world', 'states', i, 'frame']);
+    parts(rule.show, ['world', 'states', i, 'show']);
+    parts(rule.hide, ['world', 'states', i, 'hide']);
+    const change = { show: rule.show ?? [], hide: rule.hide ?? [] };
     if ('flag' in rule) {
-      return { frame: rule.frame, when: { fact: `{ref}.${rule.flag}`, eq: true }, name: rule.flag };
+      return { ...change, when: { fact: `{ref}.${rule.flag}`, eq: true }, name: rule.flag };
     }
     knowledgeCondition(rule.when, ['world', 'states', i, 'when']);
-    return { frame: rule.frame, when: rule.when, name: rule.name ?? `rule${i}` };
+    return { ...change, when: rule.when, name: rule.name ?? `rule${i}` };
   });
 
   const points: PointView[] = [];
@@ -606,7 +612,7 @@ function compileObjectType(
     view: {
       id: y.id,
       name: y.name,
-      world: { frame: y.world.frame, states: worldStates },
+      world: { model: y.world.model, states: worldStates },
       ...(y.inspect ? { inspect: { image: y.inspect.image, area: y.inspect.area, points } } : {}),
       actionLabels,
     },

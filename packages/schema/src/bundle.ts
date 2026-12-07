@@ -12,7 +12,9 @@ export type PixelRect = readonly [x: number, y: number, width: number, height: n
 
 /** Appearance rule, evaluated in the knowledge context with `{ref}` bound. */
 export interface AppearanceRule {
-  readonly frame: number;
+  /** Model parts this state shows / hides (by name). */
+  readonly show: readonly string[];
+  readonly hide: readonly string[];
   readonly when: Condition;
   /** For debugging and tests: the flag name, or `rule<n>`. */
   readonly name: string;
@@ -29,7 +31,7 @@ export interface PointView {
 export interface ObjectView {
   readonly id: string;
   readonly name: string;
-  readonly world: { readonly frame: number; readonly states: readonly AppearanceRule[] };
+  readonly world: { readonly model: string; readonly states: readonly AppearanceRule[] };
   readonly inspect?: {
     /** File name in assets/inspect/. */
     readonly image: string;

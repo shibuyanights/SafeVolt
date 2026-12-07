@@ -15,7 +15,10 @@ import {
 export interface WorldProbe {
   readonly room: string | null;
   readonly player: { readonly x: number; readonly y: number; readonly facing: string };
-  readonly entities: Readonly<Record<string, { state: string; frame: number; visible: boolean }>>;
+  /** Per object: appearance state, visibility and the visible named model parts. */
+  readonly entities: Readonly<
+    Record<string, { state: string; visible: boolean; parts: readonly string[] }>
+  >;
   readonly focus: string | null;
   readonly fps: number;
   /** Quality level of the 3D view (`voll` | `leicht`). */

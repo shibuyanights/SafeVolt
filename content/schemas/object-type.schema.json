@@ -25,10 +25,9 @@
     "world": {
       "type": "object",
       "properties": {
-        "frame": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+        "model": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
         },
         "states": {
           "type": "array",
@@ -41,15 +40,25 @@
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9_]*$"
                   },
-                  "frame": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
+                  "show": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "hide": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
                   }
                 },
                 "required": [
-                  "flag",
-                  "frame"
+                  "flag"
                 ],
                 "additionalProperties": false
               },
@@ -59,19 +68,29 @@
                   "when": {
                     "$ref": "#/definitions/__schema0"
                   },
-                  "frame": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  },
                   "name": {
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "show": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "hide": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
                   }
                 },
                 "required": [
-                  "when",
-                  "frame"
+                  "when"
                 ],
                 "additionalProperties": false
               }
@@ -80,7 +99,7 @@
         }
       },
       "required": [
-        "frame"
+        "model"
       ],
       "additionalProperties": false
     },

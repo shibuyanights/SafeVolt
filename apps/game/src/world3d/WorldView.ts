@@ -14,7 +14,12 @@ import {
 import { DEFAULT_SPAWN } from '@safevolt/schema/tiled';
 import * as THREE from 'three';
 import type { WorldProbe } from '../debug';
-import { dayPhaseLight, entityAppearance, type Appearance } from '../world/appearance';
+import {
+  dayPhaseLight,
+  entityAppearance,
+  visibleParts,
+  type Appearance,
+} from '../world/appearance';
 import {
   feetBox,
   moveFeet,
@@ -30,6 +35,7 @@ import { frameRoom, roomRect, type Frame } from '../world/framing';
 import { HeldKeys } from '../world/keys';
 import { cornerAssist, facingFor, velocityFor, type Facing } from '../world/movement';
 import { castsShadows, type Quality } from '../world/quality';
+import type { ModelLibrary } from './models';
 import { buildRoomScene, type RoomScene } from './roomScene';
 import { toonMaterial } from './toon';
 
@@ -46,6 +52,8 @@ export class WebGLUnavailableError extends Error {
 
 export interface WorldViewOptions {
   readonly quality: Quality;
+  /** Loaded model catalogue (WP-20). */
+  readonly models: ModelLibrary;
 }
 
 interface ActiveRoom {
@@ -53,6 +61,8 @@ interface ActiveRoom {
   readonly solid: SolidAt;
   frame: Frame;
   readonly appearances: Map<string, Appearance>;
+  /** Visible named parts per object (probe). */
+  readonly visible: Map<string, readonly string[]>;
 }
 
 function createRenderer(): THREE.WebGLRenderer {
@@ -97,6 +107,7 @@ export class WorldView {
   private fpsSince = performance.now();
   private fps = 0;
   private quality: Quality;
+  private readonly models: ModelLibrary;
   private readonly cleanup: (() => void)[] = [];
 
   constructor(
@@ -107,6 +118,7 @@ export class WorldView {
     options: WorldViewOptions,
   ) {
     this.quality = options.quality;
+    this.models = options.models;
     this.renderer = createRenderer();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -207,7 +219,7 @@ export class WorldView {
     this.focus = null;
 
     const { map } = source;
-    const scene = buildRoomScene(roomId, map, this.world);
+    const scene = buildRoomScene(roomId, map, this.world, this.models);
     this.scene.add(scene.group);
     const spawn = map.spawns[spawnId] ?? map.spawns[DEFAULT_SPAWN];
     if (!spawn) throw new Error(`${roomId}: no spawn`);
@@ -218,6 +230,7 @@ export class WorldView {
       solid: solidFromLayer(map.tiles.collision, map.tiles.width, map.tiles.height),
       frame: this.frameFor(scene),
       appearances: new Map(),
+      visible: new Map(),
     };
     this.fitLight(scene);
     this.placeCamera();
@@ -237,7 +250,12 @@ export class WorldView {
       if (!type) continue;
       const appearance = entityAppearance(ref, type, state, this.content);
       this.room.appearances.set(ref, appearance);
-      entity.mesh.visible = appearance.visible;
+      entity.root.visible = appearance.visible;
+      const shown = visibleParts(entity.parts.keys(), type, appearance);
+      for (const [name, objects] of entity.parts) {
+        for (const object of objects) object.visible = shown.has(name);
+      }
+      this.room.visible.set(ref, [...shown].sort());
     }
   }
 
@@ -402,8 +420,10 @@ export class WorldView {
     ] as const) {
       const entity = id ? this.room?.scene.entities.get(id) : undefined;
       if (!entity) continue;
-      entity.material.emissive.setHex(glow > 0 ? this.world.palette.focus : 0x000000);
-      entity.material.emissiveIntensity = glow;
+      for (const material of entity.materials) {
+        material.emissive.setHex(glow > 0 ? this.world.palette.focus : 0x000000);
+        material.emissiveIntensity = glow;
+      }
     }
     this.focus = ref;
   }
@@ -421,8 +441,11 @@ export class WorldView {
 
   /** Debug/test view of the world (exposed via `window.safevolt.world()`). */
   probe(): WorldProbe {
-    const entities: Record<string, { state: string; frame: number; visible: boolean }> = {};
-    for (const [ref, appearance] of this.room?.appearances ?? []) entities[ref] = { ...appearance };
+    const entities: Record<string, { state: string; visible: boolean; parts: readonly string[] }> =
+      {};
+    for (const [ref, { state, visible }] of this.room?.appearances ?? []) {
+      entities[ref] = { state, visible, parts: this.room?.visible.get(ref) ?? [] };
+    }
     const { width, height } = this.viewSize();
     const rect = this.room
       ? roomRect(

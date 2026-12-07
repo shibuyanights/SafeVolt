@@ -69,14 +69,6 @@ export function readJson(root: string, file: string, issues: Issue[]): unknown {
 }
 
 /** Width of a PNG in pixels (from the IHDR header), or undefined. */
-export function pngWidth(root: string, file: string): number | undefined {
-  const absolute = join(root, file);
-  if (!existsSync(absolute)) return undefined;
-  const bytes = readFileSync(absolute);
-  return bytes.length >= 24 ? bytes.readUInt32BE(16) : undefined;
-}
-
-/** All string values in a YAML value, with their paths. */
 export function* strings(value: unknown, path: Path = []): Generator<[string, Path]> {
   if (typeof value === 'string') yield [value, path];
   else if (Array.isArray(value)) {

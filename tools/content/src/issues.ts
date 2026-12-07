@@ -11,7 +11,6 @@ export type IssueCode =
   | 'E_PLACEHOLDER'
   | 'E_VARIANT'
   | 'E_COVERAGE'
-  | 'E_FRAME'
   | 'E_MAP'
   | 'E_CURRICULUM'
   | 'E_STYLE'

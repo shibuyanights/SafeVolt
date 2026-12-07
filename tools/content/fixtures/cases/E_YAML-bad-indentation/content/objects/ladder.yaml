@@ -5,10 +5,10 @@ validation: draft
 name: Leiter
   oops: [
 world:
-  frame: 2
+  model: crate
   states:
     - flag: tagged
-      frame: 3
+      show: [tag]
 inspect:
   image: ladder.png
   area: [46, 4, 68, 112]

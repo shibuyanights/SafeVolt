@@ -9,15 +9,17 @@ import {
 import type { ObjectView } from '@safevolt/schema';
 
 export interface Appearance {
-  /** Index of the matching appearance rule, or "default". */
+  /** Name of the matching appearance rule, or "default". */
   readonly state: string;
-  readonly frame: number;
   readonly visible: boolean;
+  /** Model parts shown / hidden on top of the defaults (see `visibleParts`). */
+  readonly show: readonly string[];
+  readonly hide: readonly string[];
 }
 
 /**
  * Generic rule: an entity's look follows what the player can know about its `ref`
- * (knowledge context, ADR-0013): the first matching rule selects the frame,
+ * (knowledge context, ADR-0013): the first matching rule shows or hides model parts,
  * `<ref>.hidden = true` hides it. No scene code knows individual objects, and the
  * hidden variant cannot influence the world sprite.
  */
@@ -34,9 +36,27 @@ export function entityAppearance(
   const rule = view.world.states[index];
   return {
     state: rule?.name ?? 'default',
-    frame: rule?.frame ?? view.world.frame,
     visible: readFact(state, `${ref}.hidden`) !== true,
+    show: rule?.show ?? [],
+    hide: rule?.hide ?? [],
   };
+}
+
+/**
+ * Which named parts of a model are visible (WP-20): all, except those that some rule of the
+ * type shows (they only appear when that rule matches); the matching rule's `show` and
+ * `hide` apply on top.
+ */
+export function visibleParts(
+  parts: Iterable<string>,
+  view: ObjectView,
+  appearance: Appearance,
+): Set<string> {
+  const onlyOnDemand = new Set(view.world.states.flatMap((rule) => rule.show));
+  const visible = new Set([...parts].filter((name) => !onlyOnDemand.has(name)));
+  for (const name of appearance.show) visible.add(name);
+  for (const name of appearance.hide) visible.delete(name);
+  return visible;
 }
 
 /** Light colour per time of day (0xRRGGBB), a view setting (ASSET_STRATEGY.md §1). */

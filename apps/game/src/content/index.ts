@@ -1,7 +1,7 @@
 import type { Content } from '@safevolt/core';
 import type { ObjectView, Texts } from '@safevolt/schema';
 import bundle from 'virtual:safevolt-content';
-import type { World } from '../world/config';
+import { resolvePalette, type World } from '../world/config';
 import { worldConfig } from '../worldConfig';
 
 export interface GameContent {
@@ -18,7 +18,15 @@ export interface GameContent {
 export function loadGameContent(): GameContent {
   return {
     content: bundle.core,
-    world: { ...worldConfig, rooms: bundle.rooms, objectTypes: bundle.objectViews },
+    world: {
+      ...worldConfig,
+      palette: resolvePalette(worldConfig.paletteRoles, bundle.palette),
+      colors: bundle.palette,
+      catalog: bundle.catalog,
+      modelUrl: (file) => bundle.modelUrls[file] ?? '',
+      rooms: bundle.rooms,
+      objectTypes: bundle.objectViews,
+    },
     objects: bundle.objectViews,
     texts: bundle.texts,
     imageUrl: (file) => bundle.imageUrls[file] ?? '',

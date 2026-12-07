@@ -4,7 +4,7 @@ source: 'Spielwelt, kein Fachinhalt'
 validation: draft
 name: Tür
 world:
-  frame: 0
+  model: door_fittings
   states:
     - flag: locked
-      frame: 1
+      show: [padlock]

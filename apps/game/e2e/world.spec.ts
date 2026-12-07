@@ -57,10 +57,11 @@ test('no snagging on door edges: walking up slightly off-centre still enters', a
 test('a core fact changes a world object without scene code for it', async ({ page }) => {
   await openWorld(page);
   await holdUntil(page, 'ArrowRight', "w.room === 'room.corridor' && !w.transitioning");
+  // The padlock of the door fittings appears only when locked (WP-20).
   expect((await probe(page)).entities['door.storage']).toEqual({
     state: 'default',
-    frame: 0,
     visible: true,
+    parts: ['handle'],
   });
 
   await page.evaluate(
@@ -69,8 +70,8 @@ test('a core fact changes a world object without scene code for it', async ({ pa
 
   expect((await probe(page)).entities['door.storage']).toEqual({
     state: 'locked',
-    frame: 1,
     visible: true,
+    parts: ['handle', 'padlock'],
   });
   expect((await probe(page)).entities['door.office']?.state).toBe('default');
   const event = await page.evaluate<{ type: string; data: Record<string, unknown> }>(

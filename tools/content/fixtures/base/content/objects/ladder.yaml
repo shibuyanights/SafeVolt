@@ -4,10 +4,10 @@ source: 'GAME_DESIGN.md §2 und §3.1 (Leiterholm, Sprossen); ADR-0008 (gerissen
 validation: draft
 name: Leiter
 world:
-  frame: 2
+  model: crate
   states:
     - flag: tagged
-      frame: 3
+      show: [tag]
 inspect:
   image: ladder.png
   area: [46, 4, 68, 112]

@@ -5,14 +5,17 @@
  */
 import type { RoomMap } from '@safevolt/schema/tiled';
 import * as THREE from 'three';
-import type { WorldConfig } from '../world/config';
+import type { World } from '../world/config';
 import { areaOf, buildRoomShell, type Area, type RoomShell } from '../world/roomShell';
+import { yawOf, type Allocator, type ModelLibrary } from './models';
 import { toonMaterial } from './toon';
 
+/** A content object in the world: its model, named parts and own materials (focus glow). */
 export interface EntityMesh {
   readonly ref: string;
-  readonly mesh: THREE.Mesh;
-  readonly material: THREE.MeshToonMaterial;
+  readonly root: THREE.Object3D;
+  readonly parts: ReadonlyMap<string, readonly THREE.Object3D[]>;
+  readonly materials: readonly THREE.MeshToonMaterial[];
 }
 
 export interface RoomScene {
@@ -92,7 +95,7 @@ const inset = (area: Area, by: number): Area => ({
   z1: area.z1 - by,
 });
 
-function floorTexture(alloc: Allocations, shell: RoomShell, config: WorldConfig): THREE.Texture {
+function floorTexture(alloc: Allocations, shell: RoomShell, config: World): THREE.Texture {
   const px = 32;
   const { bounds } = shell;
   const x0 = Math.floor(bounds.x0);
@@ -123,7 +126,7 @@ function floorTexture(alloc: Allocations, shell: RoomShell, config: WorldConfig)
   return texture;
 }
 
-function buildFloor(alloc: Allocations, shell: RoomShell, config: WorldConfig): THREE.Mesh {
+function buildFloor(alloc: Allocations, shell: RoomShell, config: World): THREE.Mesh {
   const texture = floorTexture(alloc, shell, config);
   const { x0, z0, cols, rows } = texture.userData as Record<'x0' | 'z0' | 'cols' | 'rows', number>;
   const positions: number[] = [];
@@ -150,7 +153,12 @@ function buildFloor(alloc: Allocations, shell: RoomShell, config: WorldConfig): 
   return floor;
 }
 
-export function buildRoomScene(id: string, map: RoomMap, config: WorldConfig): RoomScene {
+export function buildRoomScene(
+  id: string,
+  map: RoomMap,
+  config: World,
+  library: ModelLibrary,
+): RoomScene {
   const alloc = new Allocations();
   const { palette, walls } = config;
   const shell = buildRoomShell(map.tiles, map.doors, { thickness: walls.thickness });
@@ -166,16 +174,26 @@ export function buildRoomScene(id: string, map: RoomMap, config: WorldConfig): R
     group.add(boxOn(alloc, slab, 0, slab.cut ? walls.cutHeight : walls.height, wallMaterials));
   }
 
-  // Doors: leaf in the wall line; lintel up to the wall top; marks for doors off the north wall.
-  const doorEntities = new Map<string, THREE.Mesh>();
+  // Shared per room and colour (furniture) / own per object (focus glow on that object only).
+  const shared: Allocator = {
+    material: (color) => alloc.material(color),
+    geometry: (geometry) => alloc.geometry(geometry),
+  };
+  const own: Allocator = {
+    material: (color) => alloc.own(toonMaterial(color)),
+    geometry: (geometry) => alloc.geometry(geometry),
+  };
+  const typeModel = (type: string) => config.objectTypes[type]?.world.model;
+  const entities = new Map<string, EntityMesh>();
+
+  // Doors: leaf in the wall line; lintel above doors in the north wall; marks off the north
+  // wall. A door with `ref` gets the fittings of its type on the camera side of the leaf.
   for (const door of shell.doors) {
     const height = door.cut ? walls.cutHeight : walls.doorHeight;
+    const doorGroup = new THREE.Group();
     const leafMaterial = alloc.own(toonMaterial(palette.door));
-    const leaf = boxOn(alloc, door.leaf, 0, height, leafMaterial);
-    group.add(leaf);
-    if (door.door.ref) doorEntities.set(door.door.ref, leaf);
-    // Lintel only above doors in the north wall: in a side wall, seen from the edge, the
-    // gap in the wall top (leaf colour) is what shows the door.
+    doorGroup.add(boxOn(alloc, door.leaf, 0, height, leafMaterial));
+    group.add(doorGroup);
     if (door.side === 'north') {
       group.add(
         boxOn(alloc, door.leaf, walls.doorHeight, walls.height - walls.doorHeight, wallMaterials),
@@ -185,32 +203,60 @@ export function buildRoomScene(id: string, map: RoomMap, config: WorldConfig): R
       group.add(boxOn(alloc, door.threshold, 0, 0.05, alloc.material(palette.threshold)));
     if (door.floorMark)
       group.add(boxOn(alloc, door.floorMark, 0, 0.02, alloc.material(palette.floorMark)));
+    const ref = door.door.ref;
+    const model = ref ? typeModel(ref.split('.')[0] ?? '') : undefined;
+    if (!ref) continue;
+    const fittings = model && library.has(model) ? library.instantiate(model, own) : null;
+    if (fittings) {
+      // Mount point: middle of the leaf, on its camera side (+z); handle height, or the top
+      // edge of a stub leaf (WP-20).
+      fittings.root.position.set(
+        (door.leaf.x0 + door.leaf.x1) / 2,
+        door.cut ? height : Math.min(config.catalog.handle_height, height - 0.1),
+        door.leaf.z1,
+      );
+      doorGroup.add(fittings.root);
+    }
+    entities.set(ref, {
+      ref,
+      root: doorGroup,
+      parts: fittings?.parts ?? new Map(),
+      materials: [leafMaterial, ...(fittings?.materials ?? [])],
+    });
   }
 
-  // Furniture: placeholder blocks until the model factory (WP-20, part 3).
+  // Furniture: catalogue models, centred in their rectangle, turned and raised.
   for (const item of map.furniture) {
-    const area = inset(areaOf(item, map.tiles.tileSize), 0.06);
-    group.add(boxOn(alloc, area, item.elevation, 0.8, alloc.material(palette.decor)));
+    const area = areaOf(item, map.tiles.tileSize);
+    const { root } = library.instantiate(item.model, shared);
+    root.position.set((area.x0 + area.x1) / 2, item.elevation, (area.z0 + area.z1) / 2);
+    root.rotation.y = yawOf(item.rotation);
+    group.add(root);
   }
 
-  // Objects with a content `ref`: neutral blocks (doors use their leaf).
-  const entities = new Map<string, EntityMesh>();
+  // Objects with a content `ref` (doors are done): the model of their type.
   for (const entity of map.entities) {
-    // A door object carries `door_to` and `ref`: its look is the door leaf.
-    const leaf = doorEntities.get(entity.ref);
-    if (leaf) {
-      entities.set(entity.ref, {
-        ref: entity.ref,
-        mesh: leaf,
-        material: leaf.material as THREE.MeshToonMaterial,
-      });
+    if (entities.has(entity.ref)) continue;
+    const area = areaOf(entity, map.tiles.tileSize);
+    const model = typeModel(entity.type);
+    if (model && library.has(model)) {
+      const instance = library.instantiate(model, own);
+      instance.root.position.set((area.x0 + area.x1) / 2, 0, (area.z0 + area.z1) / 2);
+      instance.root.name = entity.ref;
+      group.add(instance.root);
+      entities.set(entity.ref, { ref: entity.ref, ...instance });
       continue;
     }
     const material = alloc.own(toonMaterial(palette.block));
-    const mesh = boxOn(alloc, inset(areaOf(entity, map.tiles.tileSize), 0.12), 0, 1, material);
+    const mesh = boxOn(alloc, inset(area, 0.12), 0, 1, material);
     mesh.name = entity.ref;
     group.add(mesh);
-    entities.set(entity.ref, { ref: entity.ref, mesh, material });
+    entities.set(entity.ref, {
+      ref: entity.ref,
+      root: mesh,
+      parts: new Map(),
+      materials: [material],
+    });
   }
 
   return {

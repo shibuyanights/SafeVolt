@@ -6,6 +6,7 @@ import { LocalStorageAdapter } from './persistence/LocalStorageAdapter';
 import { openSession } from './session';
 import { computeViewport } from './world/viewport';
 import { parseQuality } from './world/quality';
+import { ModelLibrary } from './world3d/models';
 import { WebGLUnavailableError, WorldView } from './world3d/WorldView';
 
 function requireElement(id: string): HTMLElement {
@@ -49,10 +50,16 @@ async function boot(): Promise<void> {
 
   const overlay = requireElement('overlay');
   fitOverlay(overlay, game.world.minView);
+  const models = await ModelLibrary.load(
+    game.world.catalog,
+    game.world.colors,
+    game.world.modelUrl,
+  );
   let view: WorldView;
   try {
     view = new WorldView(requireElement('game'), store, game.world, game.content, {
       quality: parseQuality(new URLSearchParams(window.location.search).get('quality')),
+      models,
     });
   } catch (error) {
     if (!(error instanceof WebGLUnavailableError)) throw error;
