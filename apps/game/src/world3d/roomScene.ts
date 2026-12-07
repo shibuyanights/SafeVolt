@@ -6,7 +6,7 @@
 import type { RoomMap } from '@safevolt/schema/tiled';
 import * as THREE from 'three';
 import type { WorldConfig } from '../world/config';
-import { areaOf, buildRoomShell, decorAreas, type Area, type RoomShell } from '../world/roomShell';
+import { areaOf, buildRoomShell, type Area, type RoomShell } from '../world/roomShell';
 import { toonMaterial } from './toon';
 
 export interface EntityMesh {
@@ -187,9 +187,10 @@ export function buildRoomScene(id: string, map: RoomMap, config: WorldConfig): R
       group.add(boxOn(alloc, door.floorMark, 0, 0.02, alloc.material(palette.floorMark)));
   }
 
-  // Furniture placeholders until the models of WP-20.
-  for (const area of decorAreas(map.tiles)) {
-    group.add(boxOn(alloc, inset(area, 0.06), 0, 1.1, alloc.material(palette.decor)));
+  // Furniture: placeholder blocks until the model factory (WP-20, part 3).
+  for (const item of map.furniture) {
+    const area = inset(areaOf(item, map.tiles.tileSize), 0.06);
+    group.add(boxOn(alloc, area, item.elevation, 0.8, alloc.material(palette.decor)));
   }
 
   // Objects with a content `ref`: neutral blocks (doors use their leaf).

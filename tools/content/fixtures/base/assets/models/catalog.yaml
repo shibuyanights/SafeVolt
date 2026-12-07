@@ -30,3 +30,7 @@ models:
         parts:
           - { name: lid, shape: box, size: [0.62, 0.03, 0.52], color: wood_dark }
       - { name: tag, shape: box, size: [0.1, 0.14, 0.01], position: [0.2, 0.25, 0.26], color: signal_yellow, safety_relevant: true }
+  tall_shelf:
+    kind: parts
+    parts:
+      - { name: body, shape: box, size: [0.9, 2.0, 0.4], position: [0, 1.0, 0], color: wood }

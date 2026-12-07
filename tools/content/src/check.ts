@@ -32,7 +32,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import { suggest, type Issue, type IssueCode } from './issues.ts';
-import { checkModels } from './models.ts';
+import { checkModels, type ModelsResult } from './models.ts';
 import { pngWidth, readJson, readYaml, strings, type Path, type SourceFile } from './source.ts';
 
 export interface CheckOptions {
@@ -190,6 +190,7 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
       }
       maps.set(room.id, map);
       roomBundles[room.id] = { name: room.name, map };
+      checkFurniture(map, file, models, issues);
       for (const entity of map.entities) {
         if (!objectTypes[entity.type]) {
           if (declaredTypes.includes(entity.type)) continue; // reported in its own file
@@ -356,6 +357,62 @@ function checkUnsorted({ root, release = false }: CheckOptions): CheckResult {
   };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
   return { issues, bundle: { version, ...body, core: { version, ...core } } };
+}
+
+/**
+ * Furniture objects (WP-20): the model exists, the footprint lies on collision tiles, and
+ * furniture taller than the figure stands against the north wall (level design rule: else
+ * it can hide the figure completely).
+ */
+function checkFurniture(
+  map: NonNullable<ReturnType<typeof readRoomMap>['map']>,
+  file: string,
+  models: ModelsResult,
+  issues: Issue[],
+): void {
+  const { tiles } = map;
+  const size = tiles.tileSize;
+  const at = (layer: readonly number[], x: number, y: number) =>
+    x < 0 || y < 0 || x >= tiles.width || y >= tiles.height ? 0 : (layer[y * tiles.width + x] ?? 0);
+  const known = Object.keys(models.catalog?.models ?? {});
+  for (const item of map.furniture) {
+    const where = `Möbel ${item.model} bei (${item.x}, ${item.y})`;
+    if (models.catalog && !models.catalog.models[item.model]) {
+      issues.push({
+        code: 'E_UNKNOWN_REF',
+        file,
+        message: `${where}: unbekanntes Modell "${item.model}"${suggest(item.model, known)}`,
+      });
+      continue;
+    }
+    const x0 = Math.floor(item.x / size);
+    const y0 = Math.floor(item.y / size);
+    const x1 = Math.ceil((item.x + item.width) / size) - 1;
+    const y1 = Math.ceil((item.y + item.height) / size) - 1;
+    const columns = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
+    const free = columns.flatMap((x) =>
+      Array.from({ length: y1 - y0 + 1 }, (_, j) => y0 + j)
+        .filter((y) => at(tiles.collision, x, y) === 0)
+        .map((y) => `(${x}, ${y})`),
+    );
+    if (free.length > 0) {
+      issues.push({
+        code: 'E_FURNITURE',
+        file,
+        message: `${where}: steht auf Kacheln ohne Kollision ${free.join(', ')} – Kollision ergänzen`,
+      });
+    }
+    const height = (models.heights.get(item.model) ?? 0) + item.elevation;
+    const figure = models.catalog?.figure_height ?? Infinity;
+    const atNorthWall = item.y % size === 0 && columns.every((x) => at(tiles.walls, x, y0 - 1) > 0);
+    if (height > figure && !atNorthWall) {
+      issues.push({
+        code: 'E_TALL_FURNITURE',
+        file,
+        message: `${where}: ${height.toFixed(2)} hoch, höher als die Figur (${figure}) – hohe Möbel nur direkt an die Nordwand`,
+      });
+    }
+  }
 }
 
 /** Style rules on every text: no «ß» (Swiss spelling), no empty strings. True if any hit. */

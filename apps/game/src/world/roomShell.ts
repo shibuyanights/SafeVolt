@@ -197,29 +197,6 @@ function doorShell(
   return { door, side, leaf, cut: false, open: true, threshold, floorMark };
 }
 
-/** Rectangles of equal decor tiles (furniture placeholders until WP-20). */
-export function decorAreas(tiles: TileLayers): Area[] {
-  const seen = new Set<number>();
-  const areas: Area[] = [];
-  const id = (x: number, y: number) => tileAt(tiles.decor, tiles, x, y);
-  for (let y = 0; y < tiles.height; y++) {
-    for (let x = 0; x < tiles.width; x++) {
-      const value = id(x, y);
-      if (value === 0 || seen.has(y * tiles.width + x)) continue;
-      let w = 1;
-      while (id(x + w, y) === value && !seen.has(y * tiles.width + x + w)) w++;
-      let h = 1;
-      const rowMatches = (row: number) =>
-        Array.from({ length: w }, (_, k) => id(x + k, row) === value).every(Boolean);
-      while (rowMatches(y + h)) h++;
-      for (let dy = 0; dy < h; dy++)
-        for (let dx = 0; dx < w; dx++) seen.add((y + dy) * tiles.width + x + dx);
-      areas.push({ x0: x, z0: y, x1: x + w, z1: y + h });
-    }
-  }
-  return areas;
-}
-
 /** A Tiled rectangle in pixels as an area in tiles. */
 export function areaOf(rect: Rect, tileSize: number): Area {
   return {

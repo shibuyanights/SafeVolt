@@ -1,11 +1,11 @@
 import type { Door, TileLayers } from '@safevolt/schema/tiled';
 import { describe, expect, it } from 'vitest';
 import { loadGameContent } from '../content';
-import { buildRoomShell, decorAreas, type Area } from './roomShell';
+import { buildRoomShell, type Area } from './roomShell';
 
 /**
  * Builds tile layers from rows: `#` wall, `.` floor, `D` door gap (floor, no wall),
- * `d` decor on floor.
+ * `c` a collision tile on the floor.
  */
 function layers(rows: readonly string[]): TileLayers {
   const width = rows[0]?.length ?? 0;
@@ -16,8 +16,7 @@ function layers(rows: readonly string[]): TileLayers {
     tileSize: 16,
     ground: cells.map((c) => (c === '#' ? 0 : 1)),
     walls: cells.map((c) => (c === '#' ? 4 : 0)),
-    decor: cells.map((c) => (c === 'd' ? 7 : 0)),
-    collision: cells.map((c) => (c === '#' || c === 'd' ? 9 : 0)),
+    collision: cells.map((c) => (c === '#' || c === 'c' ? 9 : 0)),
   };
 }
 
@@ -164,15 +163,5 @@ describe('the real maps', () => {
     const shell = buildRoomShell(map.tiles, map.doors, { thickness: T });
     expect(shell.doors[0]?.side).toBe('south');
     expect(shell.doors[0]?.cut).toBe(true);
-  });
-});
-
-describe('decorAreas', () => {
-  it('merges equal decor tiles into rectangles', () => {
-    const areas = decorAreas(layers(['#####', '#dd.#', '#dd.#', '#..d#', '#####']));
-    expect(areas).toEqual([
-      { x0: 1, z0: 1, x1: 3, z1: 3 },
-      { x0: 3, z0: 3, x1: 4, z1: 4 },
-    ]);
   });
 });

@@ -21,7 +21,9 @@ export type IssueCode =
   | 'E_MODEL_ANIMATION'
   | 'E_MODEL_MATERIAL'
   | 'E_PARTS'
-  | 'E_SIGNAL_COLOR';
+  | 'E_SIGNAL_COLOR'
+  | 'E_FURNITURE'
+  | 'E_TALL_FURNITURE';
 
 export interface Location {
   readonly line: number;

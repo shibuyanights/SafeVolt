@@ -8,7 +8,7 @@ const officeMap: unknown = JSON.parse(
   readFileSync(join(repoRoot, 'assets/maps/office.json'), 'utf8'),
 );
 
-type Prop = { name: string; type: string; value: string | boolean };
+type Prop = { name: string; type: string; value: string | boolean | number };
 const prop = (name: string, value: string): Prop => ({ name, type: 'string', value });
 const tileLayer = (name: string, tiles = 12) => ({
   name,
@@ -26,7 +26,6 @@ function mapWith(objects: unknown[], overrides: Record<string, unknown> = {}) {
     layers: [
       tileLayer('ground'),
       tileLayer('walls'),
-      tileLayer('decor'),
       tileLayer('collision'),
       { name: 'entities', type: 'objectgroup', objects },
     ],
@@ -94,6 +93,42 @@ describe('parseRoomMap', () => {
     ]);
   });
 
+  it('reads furniture objects with model, rotation and elevation (WP-20)', () => {
+    const furniture = (id: number, properties: Prop[]) => ({
+      id,
+      x: 16,
+      y: 16,
+      width: 32,
+      height: 16,
+      properties,
+    });
+    const intProp = (name: string, value: number) => ({ name, type: 'int', value });
+    const map = parseRoomMap(
+      mapWith([
+        spawn('default'),
+        furniture(2, [prop('model', 'desk')]),
+        furniture(3, [
+          prop('model', 'computer_screen'),
+          intProp('rotation', 90),
+          { name: 'elevation', type: 'float', value: 0.85 },
+        ]),
+      ]),
+    );
+    expect(map.furniture).toEqual([
+      { x: 16, y: 16, width: 32, height: 16, model: 'desk', rotation: 0, elevation: 0 },
+      {
+        x: 16,
+        y: 16,
+        width: 32,
+        height: 16,
+        model: 'computer_screen',
+        rotation: 90,
+        elevation: 0.85,
+      },
+    ]);
+    expect(map.entities).toEqual([]);
+  });
+
   it.each<[string, unknown, RegExp]>([
     ['no object', 'x', /not an object/],
     ['missing room', mapWith([spawn('default')], { properties: [] }), /"room" missing/],
@@ -104,12 +139,45 @@ describe('parseRoomMap', () => {
     ],
     ['missing default spawn', mapWith([spawn('side')]), /"default" missing/],
     [
+      'the removed decor layer',
+      mapWith([spawn('default')], {
+        layers: [
+          tileLayer('ground'),
+          tileLayer('walls'),
+          tileLayer('decor'),
+          tileLayer('collision'),
+          { name: 'entities', type: 'objectgroup', objects: [spawn('default')] },
+        ],
+      }),
+      /"decor" gibt es nicht mehr/,
+    ],
+    [
+      'a furniture rotation other than 0/90/180/270',
+      mapWith([
+        spawn('default'),
+        {
+          id: 9,
+          x: 0,
+          y: 0,
+          properties: [prop('model', 'desk'), { name: 'rotation', type: 'int', value: 45 }],
+        },
+      ]),
+      /rotation 45/,
+    ],
+    [
+      'model together with ref',
+      mapWith([
+        spawn('default'),
+        { id: 9, x: 0, y: 0, properties: [prop('model', 'desk'), prop('ref', 'door.x')] },
+      ]),
+      /model steht allein/,
+    ],
+    [
       'a tile layer of the wrong size',
       mapWith([spawn('default')], {
         layers: [
           tileLayer('ground', 11),
           tileLayer('walls'),
-          tileLayer('decor'),
           tileLayer('collision'),
           { name: 'entities', type: 'objectgroup', objects: [] },
         ],

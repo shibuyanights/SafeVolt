@@ -6,7 +6,11 @@
  * read at build time into the content bundle.
  */
 
-export const TILE_LAYERS = ['ground', 'walls', 'decor', 'collision'] as const;
+export const TILE_LAYERS = ['ground', 'walls', 'collision'] as const;
+/** Removed with WP-20: furniture are objects with a `model` property. */
+export const REMOVED_LAYERS = ['decor'] as const;
+/** Allowed furniture rotations in degrees, clockwise seen from above (0 = front to the south). */
+export const FURNITURE_ROTATIONS = [0, 90, 180, 270] as const;
 export const OBJECT_LAYER = 'entities';
 export const DEFAULT_SPAWN = 'default';
 /** Tile size in pixels; the view and the collision rely on it. */
@@ -44,8 +48,17 @@ export interface TileLayers {
   readonly tileSize: number;
   readonly ground: readonly number[];
   readonly walls: readonly number[];
-  readonly decor: readonly number[];
   readonly collision: readonly number[];
+}
+
+/** A piece of furniture: decoration from the model catalogue, not a content object. */
+export interface Furniture extends Rect {
+  /** Model ID in `assets/models/catalog.yaml`. */
+  readonly model: string;
+  /** Degrees clockwise seen from above; 0 = the model's front faces south (the camera). */
+  readonly rotation: (typeof FURNITURE_ROTATIONS)[number];
+  /** Height above the floor in tiles, e.g. a screen on a desk. */
+  readonly elevation: number;
 }
 
 export interface Slot extends Rect {
@@ -60,6 +73,7 @@ export interface RoomMap {
   readonly doors: readonly Door[];
   readonly entities: readonly Entity[];
   readonly slots: readonly Slot[];
+  readonly furniture: readonly Furniture[];
   readonly tiles: TileLayers;
 }
 
@@ -90,6 +104,10 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
   for (const name of TILE_LAYERS) {
     if (layerNamed(name)?.['type'] !== 'tilelayer') problems.push(`tile layer "${name}" missing`);
   }
+  for (const name of REMOVED_LAYERS) {
+    if (layerNamed(name))
+      problems.push(`Layer "${name}" gibt es nicht mehr: Möbel als Objekte mit "model" (WP-20)`);
+  }
   const entitiesLayer = layerNamed(OBJECT_LAYER);
   if (entitiesLayer?.['type'] !== 'objectgroup')
     problems.push(`object layer "${OBJECT_LAYER}" missing`);
@@ -98,6 +116,7 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
   const doors: Door[] = [];
   const entities: Entity[] = [];
   const slots: Slot[] = [];
+  const furniture: Furniture[] = [];
   const objects = Array.isArray(entitiesLayer?.['objects']) ? entitiesLayer['objects'] : [];
 
   for (const raw of objects) {
@@ -114,6 +133,7 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
     const doorTo = property(object, 'door_to');
     const ref = property(object, 'ref');
     const slot = property(object, 'slot');
+    const model = property(object, 'model');
 
     if (typeof doorTo === 'string') {
       doors.push({
@@ -133,8 +153,36 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
       else entities.push({ ...rect, ref, type });
     }
     if (typeof slot === 'string') slots.push({ ...rect, slot });
-    if (doorTo === undefined && spawn === undefined && ref === undefined && slot === undefined) {
-      problems.push(`object ${id}: none of ref, slot, door_to, spawn`);
+    if (typeof model === 'string') {
+      const rotation = property(object, 'rotation') ?? 0;
+      const elevation = property(object, 'elevation') ?? 0;
+      const allowed: readonly unknown[] = FURNITURE_ROTATIONS;
+      if (ref !== undefined || doorTo !== undefined || slot !== undefined || spawn !== undefined)
+        problems.push(
+          `object ${id}: model steht allein (nicht zusammen mit ref, slot, door_to, spawn)`,
+        );
+      if (!allowed.includes(rotation))
+        problems.push(
+          `object ${id}: rotation ${JSON.stringify(rotation)} – erlaubt sind 0, 90, 180, 270`,
+        );
+      else if (typeof elevation !== 'number' || elevation < 0)
+        problems.push(`object ${id}: elevation muss eine Zahl ≥ 0 sein`);
+      else
+        furniture.push({
+          ...rect,
+          model,
+          rotation: rotation as Furniture['rotation'],
+          elevation,
+        });
+    }
+    if (
+      doorTo === undefined &&
+      spawn === undefined &&
+      ref === undefined &&
+      slot === undefined &&
+      model === undefined
+    ) {
+      problems.push(`object ${id}: none of ref, slot, door_to, spawn, model`);
     }
   }
   if (!spawns[DEFAULT_SPAWN]) problems.push(`spawn "${DEFAULT_SPAWN}" missing`);
@@ -157,7 +205,6 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
     tileSize: num(map['tilewidth']),
     ground: grid('ground'),
     walls: grid('walls'),
-    decor: grid('decor'),
     collision: grid('collision'),
   };
 
@@ -170,6 +217,7 @@ export function readRoomMap(source: unknown): { map: RoomMap | null; problems: s
     doors,
     entities,
     slots,
+    furniture,
     tiles,
   };
   return { map: roomMap, problems };
