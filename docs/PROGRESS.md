@@ -75,7 +75,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
 | T13 | Schemas und Prüfregeln für Missionen, Dialoge, NPCs, Items, Gefahren (inkl. Tiled-`slot`), Installationen, Evidenzregeln, dynamische Ereignisse mit dem jeweiligen Arbeitspaket ergänzen; `--release` auf von Missionen referenzierte Dateien einschränken. | WP-05/07/08/09/11/12/14 |
-| T14 | Laufzeit der E2E-Suite in CI (Stufe «leicht», kleine Auflösung) nach WP-19 hier festhalten und beobachten. Lokal (M1 Max, 2 Worker): 21 Tests in 30 s. CI: *folgt nach dem Push*. | WP-19 |
+| T14 | Laufzeit der E2E-Suite in CI (Stufe «leicht», kleine Auflösung) nach WP-19 hier festhalten und beobachten. Lokal (M1 Max, 2 Worker): 21 Tests in 30 s. **CI (GitHub Actions, ubuntu-latest, 2 Worker): 21 Tests in 34,9 s, Schritt `pnpm e2e` inkl. Build 36 s, Job gesamt 66 s** (Lauf `9a05e3e`). Ein früherer Lauf (`e5095ba`) brauchte 46,4 s und hatte einen unzuverlässigen Lauftest (bei Wiederholung grün); daraufhin Tastenwiederholung und Diagnose in den E2E-Hilfen, Bericht-Upload auch bei «flaky». Weiter beobachten. | WP-19 |
 | T16 | Tür-Screenshots (`docs/screenshots/wp-19/`) vom Auftraggeber durchsehen lassen; danach WP-19-Kriterium «Türen erkennbar» abhaken. | WP-19 |
 
 ## Validierungsstatus Fachinhalte
