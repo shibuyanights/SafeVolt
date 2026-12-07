@@ -30,10 +30,8 @@ Editor-UI, Playthrough-Runner (WP-07), Evidenz-Fixtures (WP-09).
 ## Akzeptanzkriterien
 - [x] Ein Tippfehler in einer ID lässt `content:check` mit verständlicher Meldung scheitern. *(Code, Datei:Zeile:Spalte, Vorschlag «meinten Sie …?»; Fixture-Fälle)*
 - [x] Ein Tiled-Objekt mit unbekanntem `ref` wird erkannt. *(Fixture `E_UNKNOWN_REF-map-object-type`)*
-- [ ] Editor zeigt Autocomplete und Fehler in YAML-Dateien.
-  *JSON-Schemas und `.vscode/settings.json` liegen bereit, per Test (Ajv) gegen Content und Fixtures geprüft. Sichtprüfung in VS Code durch den Auftraggeber, der das Kriterium selbst abhakt.*
-- [ ] `content:check` läuft in CI.
-  *Schritte `content:check` und `content:schemas --check` im Workflow; abhaken nach dem ersten grünen CI-Lauf.*
+- [x] Editor zeigt Autocomplete und Fehler in YAML-Dateien. *(JSON-Schemas + `.vscode/settings.json`, per Ajv-Test belegt; in VS Code vom Auftraggeber geprüft, 2026-12-07)*
+- [x] `content:check` läuft in CI. *(`content:check` und `content:schemas --check` im Workflow; grün bestätigt vom Auftraggeber, 2026-12-07)*
 - [x] Lernziele und Kompetenzen liegen als Content vor. *(`content/curriculum/`: LZ-01…15 mit Abdeckungsstatus, K1…K11, MC-Tags)*
 
 ## Tests

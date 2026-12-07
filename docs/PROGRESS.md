@@ -4,7 +4,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 umgesetzt (eingeschränkt; Editor-Sichtprüfung und erster CI-Lauf offen: T11, T12). WP-01 offen.
+**Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 fertig (eingeschränkt, siehe T13). WP-01 offen.
 **Nächster Schritt:** WP-05 (Dialoge, inkl. Melden-Oberfläche, mit Dialog- und NPC-Schema) ‖ WP-07 (Quest Engine, mit Missions-Schema). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
 
 ## Meilensteine
@@ -30,7 +30,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 03 | Welt und Rendering | fertig, fps auf Referenzgerät offen (T4) | 2026-12-04 |
 | 04 | Interaktion und Nahansicht | fertig | 2026-12-04 |
 | 05 | Dialogue Engine | offen | |
-| 06 | Content-Pipeline | fertig (eingeschränkt), T11/T12 offen | 2026-12-07 |
+| 06 | Content-Pipeline | fertig (eingeschränkt, T13) | 2026-12-07 |
 | 07 | Quest Engine | offen | |
 | 08 | Inventar und Items | offen | |
 | 09 | Assessment Engine | offen | |
@@ -69,8 +69,6 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T6 | Verriegelte Tür ist nur sichtbar verriegelt; ob sie passierbar ist, entscheidet künftig der Core (Interaktion/Content). | WP-04/07 |
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
-| T11 | **Für den Auftraggeber:** Editor-Unterstützung in VS Code ansehen (Erweiterung «YAML» von Red Hat; Autocomplete und Fehler z. B. in `content/objects/ladder.yaml`) und WP-06-Kriterium 3 selbst abhaken. | – |
-| T12 | `content:check` in CI: nach dem nächsten Push den ersten grünen Lauf abwarten, dann WP-06-Kriterium 4 abhaken. | – |
 | T13 | Schemas und Prüfregeln für Missionen, Dialoge, NPCs, Items, Gefahren (inkl. Tiled-`slot`), Installationen, Evidenzregeln, dynamische Ereignisse mit dem jeweiligen Arbeitspaket ergänzen; `--release` auf von Missionen referenzierte Dateien einschränken. | WP-05/07/08/09/11/12/14 |
 
 ## Validierungsstatus Fachinhalte
@@ -94,3 +92,4 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-06 | WP-04 Kriterium 1 belegt: Kabelrolle als zweites untersuchbares Objekt in Commit `98f67b0` – nur YAML, Bilder, Tiled-Objekt und Lizenzeintrag, keine Code-Änderung; im Browser geprüft (Nahansicht, Befund). |
 | 2026-12-07 | **WP-06** umgesetzt (eingeschränkt nach Vorgabe): `packages/schema` mit Zod-Schemas für Objekttypen, Texte, Räume, Lernziele, Kompetenzen, Fehlvorstellungen, `Condition`/`Effect` (gegen die Core-Typen annotiert) und Tiled-Konvention; `tools/content` als gemeinsamer Prüfkern für `pnpm content:check` (Fehlercodes, Datei:Zeile:Spalte, Vorschläge bei Tippfehlern, Referenzen inkl. Tiled-`ref`, Kontext knowledge, Abdeckung, Curriculum, Stil, `--release`), `content:build` (Bundle mit Hash als `contentVersion`) und `content:schemas` (JSON-Schemas für VS Code). Spiel lädt das Bundle über `virtual:safevolt-content` (Hot-Reload, Fehler im Vite-Overlay); handgeschriebene Prüfung aus WP-04 entfernt (T8), Raumliste nach `content/rooms.yaml` (T7). Curriculum als Content (`content/curriculum/`). CI prüft Content und Aktualität der Editor-Schemas. 23 Fixture-Fehlerfälle; 316 Unit-Tests, 18 E2E-Tests grün. |
 | 2026-12-07 | Entscheide und Abweichungen WP-06: (1) Schemas nur für bestehenden Content (T13). (2) `--release` bis WP-07 für alle Dateien mit `validation`. (3) Dev-Modus: Spielstand anderer Content-Version wird angeglichen (`adaptSaveToContent`) mit Konsolenwarnung, Produktions-Build verwirft (Vorgabe Auftraggeber; Tests für beide Fälle). (4) Statusbegriffe `assessed`/`partial`/`not_assessable` auch in CURRICULUM_MAPPING §4, ASSESSMENT_ENGINE §7 und TESTING_STRATEGY §3. (5) `core`, `schema`, `tools/content` laufen direkt unter Node (Type Stripping, `.ts`-Importe, `erasableSyntaxOnly`) – Vites `runner`-Config-Loader war veraltet und warnte beim Start; `tsx` dadurch wieder entfernt (ADR-0014). (6) Das Spielbundle enthält kein Zod (Tiled-Konstanten über `@safevolt/schema/tiled`). (7) `devContent.ts` → `worldConfig.ts` (nur noch Darstellungseinstellungen). (8) Beim Testen gefunden und behoben: ein fehlerhafter Objekttyp erzeugte in der Map-Prüfung einen verwirrenden Folgefehler «unbekannter Objekttyp». |
+| 2026-12-07 | WP-06: Editor-Unterstützung in VS Code vom Auftraggeber geprüft (T11), `content:check` in CI grün (T12); Kriterien 3 und 4 abgehakt. |
