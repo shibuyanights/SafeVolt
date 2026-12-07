@@ -101,6 +101,17 @@ models:
     scale: 2.2
     materials: { wood: wood, _defaultMat: white, metal: metal }
 
+  # --- Quaternius (CC0), über Poly Pizza, Lizenz pro Modell geprüft --------------------------
+  trashcan_small:
+    kind: gltf
+    file: quaternius/trashcan_small.glb
+    author: Quaternius
+    source: https://poly.pizza/m/i7HDuYDLkx
+    license: CC0-1.0
+    checked: 2026-12-07
+    scale: 0.85
+    materials: { LightMetal: metal, Black: metal_dark }
+
   # --- Eigene Requisiten (parts) ------------------------------------------------------------
   # Anlegeleiter, an die Wand hinter ihr gelehnt (Wand bei z = -0.5).
   ladder:
@@ -349,4 +360,40 @@ models:
           size: [0.07, 0.07, 0.02],
           position: [0.12, 0.07, 0.05],
           color: metal,
+        }
+  # Zwei Kartons, z. B. auf dem Schrankblock im Lager.
+  cardboard_boxes:
+    kind: parts
+    parts:
+      - {
+          name: box,
+          shape: box,
+          size: [0.55, 0.36, 0.45],
+          position: [-0.25, 0.18, 0],
+          rotation: [0, 8, 0],
+          color: cardboard,
+        }
+      - {
+          name: tape,
+          shape: box,
+          size: [0.56, 0.01, 0.08],
+          position: [-0.25, 0.365, 0],
+          rotation: [0, 8, 0],
+          color: tape,
+        }
+      - {
+          name: box,
+          shape: box,
+          size: [0.42, 0.28, 0.38],
+          position: [0.35, 0.14, 0.1],
+          rotation: [0, -12, 0],
+          color: cardboard,
+        }
+      - {
+          name: tape,
+          shape: box,
+          size: [0.43, 0.01, 0.07],
+          position: [0.35, 0.285, 0.1],
+          rotation: [0, -12, 0],
+          color: tape,
         }

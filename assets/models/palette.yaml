@@ -34,6 +34,8 @@ colors:
   hub: { hex: '#e2dccd' }
   socket: { hex: '#f1ece0' }
   string: { hex: '#8b7f6b' }
+  cardboard: { hex: '#c8a477' }
+  tape: { hex: '#b08c60' }
   # Signalfarben: nur für Sicherheitsrelevantes
   signal_yellow: { hex: '#f2c12e', signal: true }
   signal_red: { hex: '#c8463a', signal: true }
