@@ -10,7 +10,7 @@ Die Oberfläche verabschiedet sich vom Pixel-Stil und passt zur 3D-Welt: warm, r
 - **Gestaltung:**
   - Schrift unter OFL mit Umlauten; Rahmen, Abstände und Farben aus der Palette (ADR-0016);
   - keine Signalfarben ausser für Sicherheitsrelevantes;
-  - Rahmen ohne Pixel-Look (z. B. weiche Ecken, leichte Kontur); keine Karten-Layouts, keine Fortschrittsbalken in Prozent (GAME_DESIGN §6; dort ersetzt WP-23 «Pixel-Rahmen, Bitmap-Schrift»).
+  - Rahmen ohne Pixel-Look (z. B. weiche Ecken, leichte Kontur); keine Karten-Layouts, keine Fortschrittsbalken in Prozent (GAME_DESIGN §6).
 - **Betroffene Teile:**
   - Verb-Menü, Nahansicht-Rahmen und Hinweiszeile;
   - Journal, Dialogfenster und Themenliste (WP-05), Inventar (WP-08);

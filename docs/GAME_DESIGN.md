@@ -51,9 +51,9 @@ Der Loop aus dem Projektauftrag wird über wenige, überall gültige **Verben** 
 
 ### 3.1 Untersuchen (Nahansicht)
 
-Inspiration: *Papers, Please*. Ein Objekt öffnet sich als grössere Pixel-Art-Ansicht mit prüfbaren Stellen (Kabel, Stecker, Gehäuse, Plakette, Sprossen). Es gibt **keine Liste**, was zu prüfen ist. Jede geprüfte Stelle zeigt ihren Zustand; der Spieler entscheidet danach selbst über ein Verb (benutzen, sperren, melden, zurücklegen).
+Inspiration: *Papers, Please*. Ein Objekt öffnet sich als Nahansicht desselben 3D-Modells aus der Welt, mit näherer, fester Kamera und prüfbaren Stellen (Kabel, Stecker, Gehäuse, Plakette, Sprossen; ADR-0016, WP-22). Es gibt **keine Liste**, was zu prüfen ist. Jede geprüfte Stelle zeigt ihren Zustand; der Spieler entscheidet danach selbst über ein Verb (benutzen, sperren, melden, zurücklegen).
 
-Warum: Die Top-down-Kachel ist zu klein, um einen Isolationsschaden fair darzustellen. Die Nahansicht trennt *Suchen* (wenig Lernwert) von *Beurteilen* (hoher Lernwert).
+Warum: In der Welt ist ein Objekt zu klein, um einen Isolationsschaden fair darzustellen. Die Nahansicht trennt *Suchen* (wenig Lernwert) von *Beurteilen* (hoher Lernwert).
 
 ### 3.2 Gefahren
 
@@ -163,7 +163,7 @@ Kritisch: Berührung der Arbeitsstelle unter Spannung; Arbeit ohne Berechtigung/
 - **Dialog:** Fenster am unteren Rand, Porträt, Themenliste.
 - **Journal:** Aufträge, eigene Befunde, Personen, Handbuch-Auszüge (in eigenen Worten).
 - **Nahansicht / Anlagenansicht:** eigene Ebene, pausiert die Welt nicht (Reto redet weiter).
-- Stil: Pixel-Rahmen, Bitmap-Schrift, keine Karten-Layouts, keine Fortschrittsbalken in Prozent.
+- Stil: Oberflächenstil gemäss WP-23 (warm, ruhig, ohne Pixel-Look, Farben aus der Palette, gut lesbare Schrift); keine Karten-Layouts, keine Fortschrittsbalken in Prozent.
 
 ## 7. Designrisiken
 

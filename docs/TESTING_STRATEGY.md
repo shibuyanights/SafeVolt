@@ -86,7 +86,7 @@ Methode: Bildschirm + lautes Denken, keine Hilfe ausser dem Hinweis-System, fün
 
 ## 8. Nichtfunktional
 
-- **Performance:** 60 fps auf einem fünfjährigen Schul-Laptop; Bundle < 15 MB; Start < 5 s im LAN.
+- **Performance:** mindestens 30 fps auf der Qualitätsstufe «leicht» am Referenzgerät (WP-21, T4; Stufe «voll» wird mitgemessen); Bundle < 15 MB; Start < 5 s im LAN.
 - **Browser:** aktuelle Chrome/Edge/Firefox/Safari, Desktop. Kein Mobile.
 - **Zugänglichkeit (Minimum):** vollständig per Tastatur spielbar; Sicherheitsinformation nie nur über Farbe (Form + Symbol); Schriftgrösse einstellbar; Blitz-Effekt der Unfallszene abschaltbar.
 - **Robustheit:** Tab schliessen und wieder öffnen → Fortsetzung am Checkpoint; Offline-Spiel mit späterem Sync (ab M6).

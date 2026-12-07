@@ -9,10 +9,10 @@ Jedes Paket ist so geschnitten, dass es in einer bis wenigen Coding-Sessions abs
 | [02](WP-02-core-state.md) | Core: State, Commands, Events, Save | M1 | 00 |
 | [03](WP-03-world-rendering.md) | Welt und Rendering (2D) – **ersetzt durch WP-19** | M1 | 00 |
 | [04](WP-04-interaction-inspect.md) | Interaktion und Nahansicht | M1 | 02, 03 |
-| [05](WP-05-dialogue.md) | Dialogue Engine | M1/M2 | 02, 06 (für YAML) |
+| [05](WP-05-dialogue.md) | Dialogue Engine | M2 | 02, 06 (für YAML), 21 |
 | [06](WP-06-content-pipeline.md) | Content-Pipeline | M2 | 00 |
 | [07](WP-07-quest-engine.md) | Quest Engine | M2 | 02, 06 |
-| [08](WP-08-inventory.md) | Inventar und Items | M2 | 02, 04, 06 |
+| [08](WP-08-inventory.md) | Inventar und Items | M2 | 02, 04, 06, 22 |
 | [09](WP-09-assessment.md) | Assessment Engine | M2 (Basis), M4 (Ausbau) | 02, 06 |
 | [10](WP-10-mission-01.md) | Mission 01 – Der erste Arbeitstag | M2 | 04, 05, 07, 08, 09 |
 | [11](WP-11-hazards-mission-02.md) | Gefahrensystem und Mission 02 | M4 | 10, 18a |
