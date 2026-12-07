@@ -79,7 +79,7 @@ Der Core bleibt unverändert. Objekte und Möbel sind in diesem Paket noch einfa
 - [x] **WebGL fehlt:** Meldung im Overlay statt leerer Seite. *(E2E: Kontext-Erzeugung scheitert → Meldung sichtbar, keine Seitenfehler)*
 - [x] **Freigabe:** Nach 20 Raumwechseln ist die Zahl der Geometrien und Texturen nicht gewachsen. *(E2E; Gegenprobe ohne Freigabe: 38 → 278 Geometrien)*
 - [x] **Tasten:** Fokusverlust oder verborgener Tab setzt alle gedrückten Tasten zurück. *(Unit-Test `world/keys.test.ts`)*
-- [ ] **Tests:** Alle E2E-Tests sind grün, in CI auf der Stufe «leicht» mit kleiner Auflösung. Die Laufzeit der E2E-Suite in CI steht in `PROGRESS.md`.
+- [x] **Tests:** Alle E2E-Tests sind grün, in CI auf der Stufe «leicht» mit kleiner Auflösung. Die Laufzeit der E2E-Suite in CI steht in `PROGRESS.md`. *(21 Tests, 34,9 s in CI; `PROGRESS.md` T14)*
 
 ## Tests
 - **Kollision (Unit):**
