@@ -1,5 +1,5 @@
-import type { GameState, ObjectState, ViewKind } from './state';
-import { lookup, type EventData, type Scalar } from './types';
+import type { GameState, ObjectState, ViewKind } from './state.ts';
+import { lookup, type EventData, type Scalar } from './types.ts';
 
 export interface GameEvent {
   /** `<attemptId | sessionId>:<seq>` – deterministic, the idempotency key for uploads (ADR-0011). */

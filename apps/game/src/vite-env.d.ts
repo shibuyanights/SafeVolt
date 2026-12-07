@@ -5,7 +5,9 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_DEBUG?: string;
 }
 
-declare module '*.yaml' {
-  const value: unknown;
-  export default value;
+declare module 'virtual:safevolt-content' {
+  import type { ContentBundle } from '@safevolt/schema';
+  /** The content bundle plus URLs of the images it refers to (content-plugin.ts). */
+  const bundle: ContentBundle & { readonly imageUrls: Readonly<Record<string, string>> };
+  export default bundle;
 }

@@ -1,0 +1,31 @@
+# Mögliche Fehlvorstellungen (CURRICULUM_MAPPING.md §6) – Tags für das Assessment.
+source: 'CURRICULUM_MAPPING.md §6'
+validation: draft
+misconceptions:
+  - id: MC-AUTHORITY
+    text: 'Wenn der Monteur oder die Chefin es sagt, ist es in Ordnung.'
+    indicator: 'Arbeitsbeginn nach Druck ohne Klärung'
+  - id: MC-SWITCH-OFF-IS-SAFE
+    text: 'Ausgeschaltet heisst spannungsfrei.'
+    indicator: 'Arbeit nach Freischalten ohne Messung'
+  - id: MC-TESTER-TRUST
+    text: 'Das Messgerät zeigt 0, also ist nichts da.'
+    indicator: 'Messung ohne vorherige Funktionsprüfung'
+  - id: MC-SINGLE-SOURCE
+    text: 'Es gibt nur eine Einspeisung.'
+    indicator: 'Zweite Quelle nicht freigeschaltet'
+  - id: MC-PSA-FIRST
+    text: 'PSA löst das Problem.'
+    indicator: 'PSA statt Beheben oder Sperren einer behebbaren Gefahr'
+  - id: MC-PUT-BACK
+    text: 'Defektes Werkzeug lege ich zurück.'
+    indicator: 'Defektes Mittel im Regal abgelegt'
+  - id: MC-LOCK-OPTIONAL
+    text: 'Sichern ist bei kurzer Arbeit unnötig.'
+    indicator: 'Regel 2 ausgelassen'
+  - id: MC-MESSY-IS-DANGEROUS
+    text: 'Unordentlich heisst gefährlich.'
+    indicator: 'Viele Fehlalarme bei Ablenkern'
+  - id: MC-NOT-MY-JOB
+    text: 'Fluchtwege sind nicht meine Sache.'
+    indicator: 'Mängel am Dispositiv gesehen (untersucht), nicht gemeldet'

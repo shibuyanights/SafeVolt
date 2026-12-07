@@ -1,5 +1,6 @@
 import {
   type Engine,
+  adaptSaveToContent,
   createGameStore,
   createInitialState,
   logIdOf,
@@ -20,6 +21,11 @@ export interface SessionOptions {
   /** UUID for a new session (ADR-0011). */
   readonly newId: () => string;
   readonly slot?: string;
+  /**
+   * A save made with other content: `discard` it (production) or `adapt` it to the current
+   * content with a console warning (development, where every content edit changes the hash).
+   */
+  readonly onContentMismatch?: 'discard' | 'adapt';
   /** Defaults to the core engine; the app may add debug commands only (ADR-0012). */
   readonly engine?: Engine;
   readonly onError?: (error: unknown) => void;
@@ -41,17 +47,24 @@ export async function openSession({
   newSeed,
   newId,
   slot = 'main',
+  onContentMismatch = 'discard',
   engine,
   onError = (error) => console.error('Persisting the game failed', error),
 }: SessionOptions): Promise<Session> {
   const saved = await adapter.loadSnapshot(slot);
   const restored = saved === null ? null : parseSave(saved, content);
-  if (restored && !restored.ok) {
-    console.warn(`Discarding save (${restored.reason}); starting a new game.`);
+  let state: GameState | null = restored?.ok ? restored.state : null;
+  if (restored?.ok === false) {
+    if (restored.reason === 'content_version' && onContentMismatch === 'adapt') {
+      console.warn(
+        `Save was made with content ${restored.state.meta.contentVersion}, now ${content.version}; adapted (development only).`,
+      );
+      state = adaptSaveToContent(restored.state, content);
+    } else {
+      console.warn(`Discarding save (${restored.reason}); starting a new game.`);
+    }
   }
-  const state = restored?.ok
-    ? restored.state
-    : createInitialState({ seed: newSeed(), sessionId: newId(), content });
+  state ??= createInitialState({ seed: newSeed(), sessionId: newId(), content });
 
   // The snapshot is written before the events, so its current log may be ahead of the archive.
   await adapter.appendEvents(logIdOf(state, state.log.attemptId), state.log.events);

@@ -1,0 +1,14 @@
+source: 'Test'
+validation: draft
+objectives:
+  - id: LZ-01
+    text: 'Erstes Lernziel'
+    pages: '1.1'
+    level: Wissen
+    assessment: assessed
+  - id: LZ-01
+    text: 'Zweites Lernziel'
+    pages: '1.2'
+    level: Wissen
+    assessment: not_assessable
+    note: 'Nicht im Spiel belegbar.'

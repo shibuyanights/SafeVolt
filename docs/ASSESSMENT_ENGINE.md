@@ -124,7 +124,7 @@ Schwellen sind Konfiguration (`content/curriculum/competencies.yaml`) und nach d
 |---|---|---|
 | Individueller Lernfortschritt | Kompetenzstatus je K, Verlauf | observation |
 | Abgeschlossene Missionen | Outcome je Mission, bester und letzter Versuch | attempt |
-| Erreichte Lernziele | LZ über K-Zuordnung; LZ-04…09 als «im Spiel nicht belegbar» markiert | observation + curriculum |
+| Erreichte Lernziele | LZ über K-Zuordnung, mit Abdeckungsstatus je LZ: `assessed` (über K belegt), `partial` (LZ-04…09: nur Routing; LZ-13: Anwenden, nicht Beschreiben), `not_assessable` (LZ-02) – siehe CURRICULUM_MAPPING §4 | observation + curriculum |
 | Fehlentscheidungen | Liste `missed/violated` mit Kriterium | observation |
 | Wiederkehrende Fehlkonzepte | MC-Tags, die in ≥ 2 Versuchen auftreten | observation |
 | Kritische Sicherheitsverstösse | Anzahl und Art je Lernende/r, Trend | observation(severity=critical) |

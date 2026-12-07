@@ -37,7 +37,7 @@ Eine Tür, deren Zustand sichtbar sein soll, trägt `door_to` **und** `ref`. Die
 
 ## Prüfung
 
-`apps/game/src/world/config.test.ts` prüft: Layer vorhanden, `room` gesetzt und im Content, Spawn `default`, jedes Türziel existiert und hat den passenden Spawn, Türen in beide Richtungen, Objekttypen bekannt. Der vollständige Map-Validator folgt mit der Content-Pipeline (WP-06).
+`pnpm content:check` prüft die Konvention (`packages/schema/src/tiled.ts`): Layer vorhanden, `room` gesetzt und gleich dem Eintrag in `content/rooms.yaml`, Spawn `default`, jedes Türziel existiert und hat den passenden Spawn, jede `ref` hat einen Objekttyp in `content/objects/`. Welche Map zu welchem Raum gehört, steht in `content/rooms.yaml`. `slot`s werden gelesen, aber erst mit den Gefahren (WP-11) gegen Content geprüft.
 
 ## Herkunft
 

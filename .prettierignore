@@ -10,3 +10,8 @@ pnpm-lock.yaml
 **/playwright-report/
 **/test-results/
 coverage/
+# Fixtures contain intentionally broken files.
+tools/content/fixtures/
+# Generated.
+content/schemas/
+content/dist/

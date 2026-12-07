@@ -26,3 +26,7 @@ Missionen, Dialoge, Gegenstände, NPCs, Gefahren, Lernziele und Bewertungskriter
 - **JSON direkt:** keine Kommentare, unangenehm für Dialoge.
 - **TypeScript-Dateien als Content:** beste Typprüfung, aber Content wäre Code – verletzt «Mission ohne Engine-Änderung» im Geist und schliesst Nicht-Entwickler aus.
 - **Tabellen (CSV/Sheets):** gut für Texte, schlecht für verschachtelte Bedingungen.
+
+## Umsetzung
+
+Siehe ADR-0014 (WP-06): ein Prüfkern für CI, Build und Spiel; Content-Version = Bundle-Hash.

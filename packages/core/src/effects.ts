@@ -1,7 +1,7 @@
-import { CoreEvent, isCoreEventType } from './events';
-import { FINDING_PREFIX, isReservedFactKey, readFact } from './state';
-import type { Tx } from './tx';
-import { ContentError, isScalar, lookup, type EventData, type Scalar } from './types';
+import { CoreEvent, isCoreEventType } from './events.ts';
+import { FINDING_PREFIX, isReservedFactKey, readFact } from './state.ts';
+import type { Tx } from './tx.ts';
+import { ContentError, isScalar, lookup, type EventData, type Scalar } from './types.ts';
 
 /** Effect DSL (QUEST_ENGINE.md §3). Each effect object has exactly one verb key. */
 export type Effect =

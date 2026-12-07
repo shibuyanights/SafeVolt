@@ -12,17 +12,19 @@ Schemas werden in `packages/schema` mit Zod definiert; daraus entstehen TS-Typen
 
 ```
 content/
-  curriculum/objectives.yaml      Lernziele LZ-xx
-  curriculum/competencies.yaml    Kompetenzen K-xx, Fehlvorstellungen MC-xx
+  rooms.yaml                      Räume (id, Name, Tiled-Map, Startraum)       ← Schema seit WP-06
+  curriculum/objectives.yaml      Lernziele LZ-xx, mit Abdeckungsstatus        ← Schema seit WP-06
+  curriculum/competencies.yaml    Kompetenzen K-xx                              ← Schema seit WP-06
+  curriculum/misconceptions.yaml  Fehlvorstellungen MC-xx                       ← Schema seit WP-06
   npcs/*.yaml
   items/*.yaml                    Item-Typen
-  objects/*.yaml                  Weltobjekt-Typen (inkl. Nahansichten)
+  objects/*.yaml                  Weltobjekt-Typen (inkl. Nahansichten)         ← Schema seit WP-06
   hazards/*.yaml                  Gefahren-Definitionen
   installations/*.yaml            Schaltnetze
   dialogues/*.yaml
   missions/*.yaml
   events/*.yaml                   dynamische Ereignisse
-  texts/de.yaml                   UI-Texte
+  texts/de.yaml                   UI-Texte                                      ← Schema seit WP-06
 ```
 
 ### Gemeinsame Felder für Fachinhalte

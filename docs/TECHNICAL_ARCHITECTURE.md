@@ -120,7 +120,7 @@ Der Persistence Adapter ist ein Interface mit zwei Implementierungen; der Core k
 | Pixel-Art-Skalierung | Unscharfe Darstellung, DOM-Overlay passt nicht zur Canvas-Skalierung | Ganzzahlige Skalierung, `pixelArt: true`, Overlay skaliert über dieselbe CSS-Variable |
 | Zwei Renderwelten (Canvas + DOM) | Fokus/Input-Konflikte | Input-Modus im State (`world`, `dialogue`, `inspect`, `menu`); Phaser ignoriert Tasten ausserhalb `world` |
 | Content-Fehler | Tippfehler in IDs brechen Missionen zur Laufzeit | `content:check` prüft Schema **und** Referenzen (jede ID existiert, jedes Tiled-`ref` hat Content, jede Mission ist per Playthrough lösbar) |
-| Save-Kompatibilität | Content-Änderung macht Saves ungültig | `content_version` im Snapshot; bei Bruch Neustart der Mission statt Migration (MVP) |
+| Save-Kompatibilität | Content-Änderung macht Saves ungültig | `content_version` (Content-Hash) im Snapshot; im Produktions-Build bei Bruch Neustart statt Migration (MVP). Im Dev-Modus wird der Spielstand an den Content angeglichen und eine Warnung ausgegeben, weil jede Content-Änderung den Hash ändert (WP-06) |
 | Bedingungs-DSL wuchert | Wird zur Programmiersprache | Fester, kleiner Operatorensatz; was nicht ausdrückbar ist, wird ein benannter Core-Check (z. B. `sim.isolated(node)`), kein neuer Operator |
 | Schulnetz | Proxy, alte Geräte, kein Audio | Keine externen Requests, Bundle < 15 MB, WebGL-Check beim Start, Audio optional |
 | Datenschutz | Minderjährige, Verhaltensdaten | Pseudonyme, Datenminimierung, Löschfunktion pro Klasse, Hosting an der Schule (ADR-0007) |

@@ -4,8 +4,8 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 
 ## Stand
 
-**Phase:** M1 Walking Skeleton erreicht (WP-02, WP-03, WP-04 fertig; WP-03: fps auf Referenzgerät offen), WP-01 offen.
-**Nächster Schritt:** WP-06 (Content-Pipeline: Schemas ersetzen die handgeschriebene Prüfung) ‖ WP-05 (Dialoge, inkl. Melden-Oberfläche). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
+**Phase:** M2 Mission 01 spielbar – in Arbeit. WP-06 umgesetzt (eingeschränkt; Editor-Sichtprüfung und erster CI-Lauf offen: T11, T12). WP-01 offen.
+**Nächster Schritt:** WP-05 (Dialoge, inkl. Melden-Oberfläche, mit Dialog- und NPC-Schema) ‖ WP-07 (Quest Engine, mit Missions-Schema). Parallel WP-01 anstossen (D1, D2); Referenzgerät festlegen (T4).
 
 ## Meilensteine
 
@@ -13,7 +13,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 |---|---|---|
 | M0 | Fundament | in Arbeit (WP-00 fertig, WP-01 offen) |
 | M1 | Walking Skeleton | erreicht (fps-Messung T4 offen) |
-| M2 | Mission 01 spielbar | offen |
+| M2 | Mission 01 spielbar | in Arbeit (WP-06 umgesetzt) |
 | M3 | Playtest 1 – Go/No-Go | offen |
 | M4 | Mission 02 | offen |
 | M5 | Mission 03 | offen |
@@ -30,7 +30,7 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | 03 | Welt und Rendering | fertig, fps auf Referenzgerät offen (T4) | 2026-12-04 |
 | 04 | Interaktion und Nahansicht | fertig | 2026-12-04 |
 | 05 | Dialogue Engine | offen | |
-| 06 | Content-Pipeline | offen | |
+| 06 | Content-Pipeline | fertig (eingeschränkt), T11/T12 offen | 2026-12-07 |
 | 07 | Quest Engine | offen | |
 | 08 | Inventar und Items | offen | |
 | 09 | Assessment Engine | offen | |
@@ -67,10 +67,11 @@ Laufendes Protokoll. Nach jedem Arbeitspaket aktualisieren: Status, Datum, Abwei
 | T4 | Referenzgerät festlegen (Auftraggeber) und dort 60 fps messen; danach WP-03-Kriterium abhaken. | M3 |
 | T5 | Maps einmal in Tiled öffnen und prüfen (Startstand wurde per Skript erzeugt, nicht in der Tiled-Oberfläche). | WP-04 |
 | T6 | Verriegelte Tür ist nur sichtbar verriegelt; ob sie passierbar ist, entscheidet künftig der Core (Interaktion/Content). | WP-04/07 |
-| T7 | Raumliste und Welt-Quelle liegen noch als Platzhalter in `apps/game/src/devContent.ts` (Objekttypen sind seit WP-04 in `content/objects/`). | WP-06 |
-| T8 | Handgeschriebene Content-Prüfung (`apps/game/src/content/`) durch Zod-Schemas und `pnpm content:check` ersetzen; Regeln übernehmen: Kontext knowledge für Verben/Darstellung, Abdeckung ≥ 75 %, Text je Zustand. | WP-06 |
 | T9 | Melden (`report`) hat nur den Core-Command; Oberfläche kommt mit den NPCs. | WP-05 |
 | T10 | Varianten werden heute nur per Debug-Command gesetzt; die Seed-Belegung kommt mit dem Missions-Setup (`object.variant_set`). | WP-07 |
+| T11 | **Für den Auftraggeber:** Editor-Unterstützung in VS Code ansehen (Erweiterung «YAML» von Red Hat; Autocomplete und Fehler z. B. in `content/objects/ladder.yaml`) und WP-06-Kriterium 3 selbst abhaken. | – |
+| T12 | `content:check` in CI: nach dem nächsten Push den ersten grünen Lauf abwarten, dann WP-06-Kriterium 4 abhaken. | – |
+| T13 | Schemas und Prüfregeln für Missionen, Dialoge, NPCs, Items, Gefahren (inkl. Tiled-`slot`), Installationen, Evidenzregeln, dynamische Ereignisse mit dem jeweiligen Arbeitspaket ergänzen; `--release` auf von Missionen referenzierte Dateien einschränken. | WP-05/07/08/09/11/12/14 |
 
 ## Validierungsstatus Fachinhalte
 
@@ -91,3 +92,5 @@ Siehe `CURRICULUM_MAPPING.md` §5. Stand: V1–V11 offen.
 | 2026-12-04 | **WP-04** umgesetzt: Objekttypen als YAML (`content/objects/`, Vite-Plugin + kleine handgeschriebene Prüfung), UI-Texte in `content/texts/de.yaml`. Core: `objects` (Wahrheit `variant` / Wissen `inspected`), `player.view` statt `inputMode`, Commands `open_verbs`, `open_journal`, `close_view`, `inspect`, `operate`, `fix`, `tag`, `report`, Abfrage `availableVerbs`, Platzhalter `{ref}`, Auswertungskontexte knowledge/truth mit `object.actual` nur für truth (ADR-0013). View: Fokus mit dezentem Umriss und Taste E, Verb-Menü, Nahansicht mit freiem Prüf-Cursor (DOM, ADR-0002-Nachtrag), Journal (Taste J). Beispielobjekt Leiter (Lager). 175 Core-, 94 App-, 4 Tooling-Unit-Tests; 18 E2E-Tests grün (Interaktion 5× wiederholt stabil). |
 | 2026-12-04 | Entscheide und Abweichungen WP-04: (1) Minimaler YAML-Lader schon jetzt (für Kriterium 1); Schemas bleiben WP-06 (T8). (2) Nahansicht im DOM statt Phaser-Scene (ADR-0002). (3) Zwei Auswertungskontexte nach Vorgabe des Auftraggebers; Ablehnung beim Laden getestet. (4) Freier Cursor mit Abdeckungsregel ≥ 75 % und Antwort auch im Gutzustand. (5) `report` nur im Core (T9). (6) `SAVE_VERSION` 3. (7) Gefunden und behoben: schneller Tipp auf E ging in Phaser verloren (Keydown und Keyup im selben Frame); Bestätigen mit E im Menü öffnete das Menü erneut (Phaser meldet Tasten teils synchron, teils verzögert) – Schutz über Zeitstempel und aktiven Weltmodus. (8) Darstellungsregeln können neben `flag` eine `when`-Bedingung haben (Voraussetzung für die Kontextprüfung). (9) Ein `pnpm dev` des Auftraggebers lief parallel; Tests liefen gegen den eigenen Preview-Server. (10) E2E: Playwright auf 2 Worker und 60 s pro Test begrenzt, Lauf-Hilfsfunktion korrigiert Überschiessen – die Echtzeit-Lauftests scheiterten bei Speicherknappheit des Entwicklungsrechners (Swap, Load > 30); unter normaler Last 36/36 bei doppelter Wiederholung. |
 | 2026-12-06 | WP-04 Kriterium 1 belegt: Kabelrolle als zweites untersuchbares Objekt in Commit `98f67b0` – nur YAML, Bilder, Tiled-Objekt und Lizenzeintrag, keine Code-Änderung; im Browser geprüft (Nahansicht, Befund). |
+| 2026-12-07 | **WP-06** umgesetzt (eingeschränkt nach Vorgabe): `packages/schema` mit Zod-Schemas für Objekttypen, Texte, Räume, Lernziele, Kompetenzen, Fehlvorstellungen, `Condition`/`Effect` (gegen die Core-Typen annotiert) und Tiled-Konvention; `tools/content` als gemeinsamer Prüfkern für `pnpm content:check` (Fehlercodes, Datei:Zeile:Spalte, Vorschläge bei Tippfehlern, Referenzen inkl. Tiled-`ref`, Kontext knowledge, Abdeckung, Curriculum, Stil, `--release`), `content:build` (Bundle mit Hash als `contentVersion`) und `content:schemas` (JSON-Schemas für VS Code). Spiel lädt das Bundle über `virtual:safevolt-content` (Hot-Reload, Fehler im Vite-Overlay); handgeschriebene Prüfung aus WP-04 entfernt (T8), Raumliste nach `content/rooms.yaml` (T7). Curriculum als Content (`content/curriculum/`). CI prüft Content und Aktualität der Editor-Schemas. 23 Fixture-Fehlerfälle; 316 Unit-Tests, 18 E2E-Tests grün. |
+| 2026-12-07 | Entscheide und Abweichungen WP-06: (1) Schemas nur für bestehenden Content (T13). (2) `--release` bis WP-07 für alle Dateien mit `validation`. (3) Dev-Modus: Spielstand anderer Content-Version wird angeglichen (`adaptSaveToContent`) mit Konsolenwarnung, Produktions-Build verwirft (Vorgabe Auftraggeber; Tests für beide Fälle). (4) Statusbegriffe `assessed`/`partial`/`not_assessable` auch in CURRICULUM_MAPPING §4, ASSESSMENT_ENGINE §7 und TESTING_STRATEGY §3. (5) `core`, `schema`, `tools/content` laufen direkt unter Node (Type Stripping, `.ts`-Importe, `erasableSyntaxOnly`) – Vites `runner`-Config-Loader war veraltet und warnte beim Start; `tsx` dadurch wieder entfernt (ADR-0014). (6) Das Spielbundle enthält kein Zod (Tiled-Konstanten über `@safevolt/schema/tiled`). (7) `devContent.ts` → `worldConfig.ts` (nur noch Darstellungseinstellungen). (8) Beim Testen gefunden und behoben: ein fehlerhafter Objekttyp erzeugte in der Map-Prüfung einen verwirrenden Folgefehler «unbekannter Objekttyp». |

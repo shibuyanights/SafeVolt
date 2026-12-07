@@ -1,0 +1,12 @@
+{
+  "yaml.schemas": {
+    "./content/schemas/object-type.schema.json": "content/objects/*.yaml",
+    "./content/schemas/rooms.schema.json": "content/rooms.yaml",
+    "./content/schemas/texts.schema.json": "content/texts/*.yaml",
+    "./content/schemas/objectives.schema.json": "content/curriculum/objectives.yaml",
+    "./content/schemas/competencies.schema.json": "content/curriculum/competencies.yaml",
+    "./content/schemas/misconceptions.schema.json": "content/curriculum/misconceptions.yaml"
+  },
+  "yaml.validate": true,
+  "yaml.completion": true
+}

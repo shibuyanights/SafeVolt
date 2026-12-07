@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Also run by Node directly (type stripping): explicit .ts imports, erasable syntax only.
+    "erasableSyntaxOnly": true
+  },
   "include": ["src"]
 }

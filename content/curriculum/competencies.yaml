@@ -1,0 +1,42 @@
+# Kompetenzen im Spiel (CURRICULUM_MAPPING.md §2): beobachtbar, bewertet über Evidenzregeln.
+source: 'CURRICULUM_MAPPING.md §2, abgeleitet aus den Lernzielen des Lehrmittels 2019'
+validation: draft
+competencies:
+  - id: K1
+    text: 'Klärt Auftrag und Zuständigkeit, bevor er/sie beginnt'
+    objectives: [LZ-03, LZ-12]
+    detail: 'LZ-12: Regel 1'
+  - id: K2
+    text: 'Arbeitet nur im Rahmen der eigenen Schulung und Berechtigung'
+    objectives: [LZ-11, LZ-12]
+    detail: 'LZ-12: Regel 2'
+  - id: K3
+    text: 'Kontrolliert Arbeitsmittel vor dem Einsatz und zieht defekte aus dem Verkehr'
+    objectives: [LZ-03, LZ-10, LZ-12]
+    detail: 'LZ-12: Regel 3'
+  - id: K4
+    text: 'Wählt und trägt zur Arbeit passende PSA'
+    objectives: [LZ-10, LZ-12, LZ-14]
+    detail: 'LZ-12: Regel 4'
+  - id: K5
+    text: 'Erkennt Gefahren und unterscheidet sie von Unbedenklichem'
+    objectives: [LZ-01, LZ-10]
+  - id: K6
+    text: 'Wählt wirksame Massnahmen (technisch, organisatorisch, persönlich)'
+    objectives: [LZ-10]
+  - id: K7
+    text: 'Stellt den spannungsfreien Zustand vollständig und in richtiger Reihenfolge her'
+    objectives: [LZ-12, LZ-13]
+  - id: K8
+    text: 'Sagt STOPP bei unsicherer Arbeit und hält Druck stand'
+    objectives: [LZ-03, LZ-11, LZ-12]
+  - id: K9
+    text: 'Wendet sich mit einem Anliegen an die richtige Stelle (Vorgesetzte, Kopas, SiBe, externe Stellen)'
+    objectives: [LZ-04, LZ-05, LZ-06, LZ-07, LZ-08, LZ-09]
+  - id: K10
+    text: 'Kennt und erhält das betriebliche Sicherheitsdispositiv (Fluchtweg, Löschmittel, Alarm)'
+    objectives: [LZ-15]
+  - id: K11
+    text: 'Kontrolliert vor der Inbetriebnahme'
+    objectives: [LZ-12]
+    detail: 'LZ-12: Regel 5'

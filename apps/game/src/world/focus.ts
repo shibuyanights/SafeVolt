@@ -1,5 +1,5 @@
 import type { Facing } from './movement';
-import type { Rect } from './tiled';
+import type { Rect } from '@safevolt/schema';
 
 export interface FocusCandidate extends Rect {
   readonly ref: string;

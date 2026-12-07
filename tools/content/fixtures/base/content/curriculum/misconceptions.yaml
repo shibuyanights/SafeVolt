@@ -1,0 +1,6 @@
+source: 'Test'
+validation: draft
+misconceptions:
+  - id: MC-TEST
+    text: 'Eine Fehlvorstellung.'
+    indicator: 'Erkennbar an etwas.'

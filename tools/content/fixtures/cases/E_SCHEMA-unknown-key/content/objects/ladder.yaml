@@ -1,0 +1,42 @@
+# Leiter (Beispielobjekt WP-04). Texte beschreiben nur Beobachtungen, keine Bewertung.
+id: ladder
+source: 'GAME_DESIGN.md §2 und §3.1 (Leiterholm, Sprossen); ADR-0008 (gerissene Sprosse)'
+validation: draft
+name: Leiter
+world:
+  frame: 2
+  states:
+    - flag: tagged
+      frame: 3
+inspect:
+  image: ladder.png
+  area: [46, 4, 68, 112]
+  points:
+    - id: rails
+      lable: Holme
+      areas:
+        - [46, 4, 14, 112]
+        - [100, 4, 14, 112]
+      states:
+        ok:
+          text: 'Gerade, keine Risse.'
+    - id: rungs
+      label: Sprossen
+      areas:
+        - [60, 12, 40, 94]
+      states:
+        ok:
+          text: 'Alle Sprossen sitzen fest, keine Risse.'
+        cracked:
+          text: 'Die dritte Sprosse von oben hat einen durchgehenden Riss.'
+          overlay: ladder.rungs.cracked.png
+          finding: 'finding.{ref}.rung_cracked'
+variants:
+  ok: { rails: ok, rungs: ok }
+  cracked_rung: { rails: ok, rungs: cracked }
+default_variant: ok
+verbs:
+  - verb: tag
+    when: { fact: '{ref}.tagged', neq: true }
+    effects:
+      - { set: '{ref}.tagged', to: true }

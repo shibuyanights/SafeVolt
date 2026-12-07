@@ -3,13 +3,19 @@
  * reporting findings. The hidden truth (variant) is only read to answer an inspection
  * the player actually performs (ADR-0013).
  */
-import { defineCommand, reject, type CommandRegistry } from './commands';
-import { coreChecks, evaluate, type CheckRegistry, type EvaluationScope } from './conditions';
-import { CoreEvent } from './events';
-import { type GameState } from './state';
-import { bindTemplate } from './template';
-import type { Tx } from './tx';
-import { lookup, type Content, type ObjectTypeDef, type ObjectVerb, type VerbDef } from './types';
+import { defineCommand, reject, type CommandRegistry } from './commands.ts';
+import { coreChecks, evaluate, type CheckRegistry, type EvaluationScope } from './conditions.ts';
+import { CoreEvent } from './events.ts';
+import { type GameState } from './state.ts';
+import { bindTemplate } from './template.ts';
+import type { Tx } from './tx.ts';
+import {
+  lookup,
+  type Content,
+  type ObjectTypeDef,
+  type ObjectVerb,
+  type VerbDef,
+} from './types.ts';
 
 export type VerbChoice =
   { readonly verb: 'inspect' } | { readonly verb: ObjectVerb; readonly action?: string };

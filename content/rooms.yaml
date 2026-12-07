@@ -1,0 +1,12 @@
+# Räume der Spielwelt (GAME_DESIGN.md §1). Genau ein Raum ist der Startraum.
+rooms:
+  - id: room.office
+    name: 'Büro / Auftragszentrale'
+    map: office.json
+    start: true
+  - id: room.corridor
+    name: Korridor
+    map: corridor.json
+  - id: room.storage
+    name: Lager
+    map: storage.json

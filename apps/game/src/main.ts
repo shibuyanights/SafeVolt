@@ -23,6 +23,8 @@ async function boot(): Promise<void> {
     content: game.content,
     newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
     newId: () => crypto.randomUUID(),
+    // Content edits change the content hash: keep the game while developing (WP-06).
+    onContentMismatch: import.meta.env.DEV ? 'adapt' : 'discard',
     // The app extends the command registry only with debug commands (ADR-0012).
     ...(debug ? { engine: createEngine({ commands: debugCommands }) } : {}),
   });

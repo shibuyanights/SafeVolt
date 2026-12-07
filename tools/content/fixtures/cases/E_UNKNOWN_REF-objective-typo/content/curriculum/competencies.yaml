@@ -1,0 +1,6 @@
+source: 'Test'
+validation: draft
+competencies:
+  - id: K1
+    text: 'Erste Kompetenz'
+    objectives: [LZ-03]

@@ -1,0 +1,4 @@
+rooms:
+  - id: room.test
+    name: Testraum
+    map: test.json

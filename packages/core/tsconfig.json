@@ -1,6 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    // Also run by Node directly (type stripping): explicit .ts imports, erasable syntax only.
+    "erasableSyntaxOnly": true,
     // No "DOM" lib and no ambient @types: window, document, process, setTimeout do not exist here.
     "lib": ["ES2023"],
     "types": []

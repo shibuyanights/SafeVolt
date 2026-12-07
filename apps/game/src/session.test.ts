@@ -136,4 +136,52 @@ describe('openSession', () => {
     expect(setItem).toHaveBeenCalled();
     expect(await adapter.loadSnapshot('main')).toContain('room.b');
   });
+
+  describe('a save from other content (contentVersion changed)', () => {
+    async function savedWithOldContent() {
+      const storage = new MemoryStorage();
+      const first = await open(storage);
+      first.store.dispatch({ type: 'enter_room', room: 'room.a' });
+      await first.flush();
+      return storage;
+    }
+    const newerContent: Content = { ...content, version: 'test-2' };
+    const reopen = (storage: MemoryStorage, onContentMismatch?: 'discard' | 'adapt') =>
+      openSession({
+        adapter: new LocalStorageAdapter(storage),
+        content: newerContent,
+        newSeed: () => 7,
+        newId: () => '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+        ...(onContentMismatch ? { onContentMismatch } : {}),
+      });
+
+    it('production (default): discards it and starts a new game', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { store } = await reopen(await savedWithOldContent());
+      expect(store.getSnapshot().meta.sessionId).toBe('9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
+      expect(store.getSnapshot().clock.tick).toBe(0);
+      expect(warn.mock.calls[0]?.[0]).toMatch(/Discarding save \(content_version\)/);
+    });
+
+    it('development: keeps it, adapted to the new content, with a warning', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { store } = await reopen(await savedWithOldContent(), 'adapt');
+      expect(store.getSnapshot().meta).toMatchObject({
+        sessionId: SESSION,
+        contentVersion: 'test-2',
+      });
+      expect(store.getSnapshot().player.room).toBe('room.a');
+      expect(store.getSnapshot().clock.tick).toBe(1);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0]?.[0]).toMatch(/adapted \(development only\)/);
+    });
+
+    it('development: still discards a broken save', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const storage = new MemoryStorage();
+      storage.setItem('safevolt:save:main', 'not json');
+      const { store } = await reopen(storage, 'adapt');
+      expect(store.getSnapshot().clock.tick).toBe(0);
+    });
+  });
 });

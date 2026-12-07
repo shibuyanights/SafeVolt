@@ -1,4 +1,4 @@
-import { ContentError } from './types';
+import { ContentError } from './types.ts';
 
 const PLACEHOLDER = /\{([a-z_]+)\}/g;
 

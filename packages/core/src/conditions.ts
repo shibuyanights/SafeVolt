@@ -1,6 +1,6 @@
-import type { GameEvent } from './events';
-import { readFact, type GameState } from './state';
-import { ContentError, lookup, type Content, type Scalar } from './types';
+import type { GameEvent } from './events.ts';
+import { readFact, type GameState } from './state.ts';
+import { ContentError, lookup, type Content, type Scalar } from './types.ts';
 
 /**
  * Condition DSL (QUEST_ENGINE.md §2). A fixed, small operator set; anything more is a

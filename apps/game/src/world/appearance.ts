@@ -6,7 +6,7 @@ import {
   type DayPhase,
   type GameState,
 } from '@safevolt/core';
-import type { ObjectView } from '../content/objectTypes';
+import type { ObjectView } from '@safevolt/schema';
 
 export interface Appearance {
   /** Index of the matching appearance rule, or "default". */
@@ -33,16 +33,10 @@ export function entityAppearance(
   );
   const rule = view.world.states[index];
   return {
-    state: rule ? ruleName(rule.when, index) : 'default',
+    state: rule?.name ?? 'default',
     frame: rule?.frame ?? view.world.frame,
     visible: readFact(state, `${ref}.hidden`) !== true,
   };
-}
-
-/** `{ fact: "{ref}.locked", eq: true }` (from `flag: locked`) is named "locked". */
-function ruleName(when: object, index: number): string {
-  const fact = (when as { fact?: unknown }).fact;
-  return typeof fact === 'string' && fact.startsWith('{ref}.') ? fact.slice(6) : `rule${index}`;
 }
 
 export type DayPhaseTints = Readonly<Record<DayPhase, number>>;

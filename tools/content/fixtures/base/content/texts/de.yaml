@@ -1,0 +1,14 @@
+# UI-Texte (Deutsch, Schweizer Rechtschreibung). Keine Spieltexte im Code.
+verbs:
+  inspect: Untersuchen
+  operate: Bedienen
+  fix: Beheben
+  tag: Als defekt kennzeichnen
+ui:
+  verbs_hint: '↑/↓ wählen · E bestätigen · Esc zurück'
+  inspect_hint: 'Pfeiltasten: Lupe bewegen · E: prüfen · Esc: schliessen'
+  inspect_nothing: 'Hier fällt dir nichts auf.'
+  journal_title: Journal
+  journal_findings: Befunde
+  journal_empty: 'Noch nichts geprüft.'
+  journal_hint: 'J oder Esc: schliessen'

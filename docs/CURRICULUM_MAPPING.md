@@ -86,8 +86,18 @@ M1/M2/M3 = MVP-Missionen. «später» = nach MVP.
 Sechs der fünfzehn Lernziele (LZ-04 bis LZ-09) verlangen «nennen/erklären» zu Institutionen und Abkürzungen. Daraus eine Spielmechanik zu erzwingen, führt direkt zum verkleideten Quiz. Entscheidung:
 
 - Das Spiel macht diese Inhalte **bedeutsam** (Wen rufe ich an? Wo steht das? Wofür ist Demir zuständig und wofür nicht?), bewertet aber nur das Routing (K9).
-- Ob jemand «EKAS» auflösen und deren Aufgabe erklären kann, bleibt Sache des Unterrichts (Kontrollfragen des Lehrmittels). Das Dashboard weist diese Lernziele als **«im Spiel nicht belegbar»** aus, statt eine Scheingenauigkeit zu erzeugen.
-- LZ-13 verlangt «exakt beschreiben». Das Spiel belegt korrektes *Anwenden*; das wörtliche Aufzählen nicht.
+- Ob jemand «EKAS» auflösen und deren Aufgabe erklären kann, bleibt Sache des Unterrichts (Kontrollfragen des Lehrmittels). Das Dashboard weist diese Lernziele als **`partial`** aus (nur das Routing ist belegt), statt eine Scheingenauigkeit zu erzeugen.
+- LZ-13 verlangt «exakt beschreiben». Das Spiel belegt korrektes *Anwenden*; das wörtliche Aufzählen nicht → **`partial`**.
+
+### Abdeckungsstatus je Lernziel
+
+Jedes Lernziel trägt in `content/curriculum/objectives.yaml` einen Status; `pnpm content:check` prüft ihn gegen die Kompetenzen (§2).
+
+| Status | Bedeutung | Lernziele |
+|---|---|---|
+| `assessed` | Über eine oder mehrere Kompetenzen im Spiel belegt | LZ-01, LZ-03, LZ-10, LZ-11, LZ-12, LZ-14, LZ-15 |
+| `partial` | Nur ein Teil ist im Spiel belegbar; Begründung im Feld `note` | LZ-04 … LZ-09 (nur Routing, K9), LZ-13 (Anwenden, nicht Beschreiben) |
+| `not_assessable` | Im Spiel nicht belegbar; Begründung im Feld `note`, keine Kompetenz darf es abdecken | LZ-02 (erlebbar, nicht bewertet) |
 
 ## 5. Validierungsliste (vor Unterrichtseinsatz zwingend)
 

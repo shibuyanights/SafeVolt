@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    name: lint · typecheck · test · build
+    name: lint · typecheck · content · test · build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm content:check
+      - run: pnpm content:schemas --check
       - run: pnpm test
       - run: pnpm build
 

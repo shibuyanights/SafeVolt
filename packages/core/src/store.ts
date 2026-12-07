@@ -1,8 +1,8 @@
-import type { RawCommand } from './commands';
-import { engine as defaultEngine, type Engine } from './engine';
-import type { GameEvent } from './events';
-import type { GameState } from './state';
-import type { Content } from './types';
+import type { RawCommand } from './commands.ts';
+import { engine as defaultEngine, type Engine } from './engine.ts';
+import type { GameEvent } from './events.ts';
+import type { GameState } from './state.ts';
+import type { Content } from './types.ts';
 
 export type StoreListener = (events: readonly GameEvent[], state: GameState) => void;
 

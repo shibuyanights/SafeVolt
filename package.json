@@ -15,7 +15,10 @@
     "test": "vitest run",
     "e2e": "pnpm --filter @safevolt/game e2e",
     "format": "prettier --write .",
-    "art:placeholder": "node tools/placeholder-art/generate.ts"
+    "art:placeholder": "node tools/placeholder-art/generate.ts",
+    "content:check": "node tools/content/src/cli.ts check",
+    "content:build": "node tools/content/src/cli.ts build",
+    "content:schemas": "node tools/content/src/cli.ts schemas"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

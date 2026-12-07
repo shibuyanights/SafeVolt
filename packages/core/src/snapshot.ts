@@ -1,5 +1,5 @@
-import { SAVE_VERSION, type GameState } from './state';
-import type { Content } from './types';
+import { SAVE_VERSION, startRoomOf, type GameState, type ObjectState } from './state.ts';
+import { lookup, type Content } from './types.ts';
 
 const SAVE_FORMAT = 'safevolt-save';
 
@@ -12,7 +12,9 @@ interface SaveFile {
 
 export type ParseSaveResult =
   | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly reason: 'corrupt' | 'save_version' | 'content_version' };
+  | { readonly ok: false; readonly reason: 'corrupt' | 'save_version' }
+  /** The save is intact but was made with other content; `state` is as saved. */
+  | { readonly ok: false; readonly reason: 'content_version'; readonly state: GameState };
 
 /** Serialises the full state (including the current attempt's log) as a save snapshot. */
 export function serializeSave(state: GameState): string {
@@ -39,8 +41,42 @@ export function parseSave(text: string, content: Content): ParseSaveResult {
   }
   if (!isSaveFile(parsed)) return { ok: false, reason: 'corrupt' };
   if (parsed.saveVersion !== SAVE_VERSION) return { ok: false, reason: 'save_version' };
-  if (parsed.contentVersion !== content.version) return { ok: false, reason: 'content_version' };
+  if (parsed.contentVersion !== content.version) {
+    return { ok: false, reason: 'content_version', state: parsed.state };
+  }
   return { ok: true, state: parsed.state };
+}
+
+/**
+ * Development only: fits a save from other content to the current content, so content
+ * edits do not throw away the game in progress. Objects new in the content get their
+ * defaults, removed ones are dropped, an unknown room falls back to the start room, a view
+ * on a removed object is closed. This is a load-time repair outside the event log
+ * (ADR-0011) – production builds discard such saves instead (TECHNICAL_ARCHITECTURE §8).
+ */
+export function adaptSaveToContent(state: GameState, content: Content): GameState {
+  const objects: Record<string, ObjectState> = {};
+  for (const [ref, object] of Object.entries(content.objects)) {
+    const saved = lookup(state.objects, ref);
+    const type = lookup(content.objectTypes, object.type);
+    if (!type) continue;
+    objects[ref] =
+      saved && lookup(type.variants, saved.variant)
+        ? saved
+        : { variant: type.defaultVariant, inspected: {} };
+  }
+  const roomKnown = content.rooms.some((room) => room.id === state.player.room);
+  const target = state.player.view?.target ?? null;
+  const viewKnown = target === null || lookup(content.objects, target) !== undefined;
+  return {
+    ...state,
+    meta: { ...state.meta, contentVersion: content.version },
+    player: {
+      room: roomKnown ? state.player.room : startRoomOf(content),
+      view: viewKnown ? state.player.view : null,
+    },
+    objects,
+  };
 }
 
 function isSaveFile(value: unknown): value is SaveFile {

@@ -1,5 +1,5 @@
-import type { GameEvent } from './events';
-import { ContentError, isSeed, isUuid, lookup, type Content, type Scalar } from './types';
+import type { GameEvent } from './events.ts';
+import { ContentError, isSeed, isUuid, lookup, type Content, type Scalar } from './types.ts';
 
 /** Bump when the shape of `GameState` changes incompatibly. Old saves are then discarded. */
 export const SAVE_VERSION = 3;

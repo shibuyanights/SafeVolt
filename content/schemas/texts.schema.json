@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "verbs": {
+      "type": "object",
+      "properties": {
+        "inspect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "inspect",
+        "operate",
+        "fix",
+        "tag"
+      ],
+      "additionalProperties": false
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "verbs_hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inspect_hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inspect_nothing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "journal_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "journal_findings": {
+          "type": "string",
+          "minLength": 1
+        },
+        "journal_empty": {
+          "type": "string",
+          "minLength": 1
+        },
+        "journal_hint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verbs_hint",
+        "inspect_hint",
+        "inspect_nothing",
+        "journal_title",
+        "journal_findings",
+        "journal_empty",
+        "journal_hint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "verbs",
+    "ui"
+  ],
+  "additionalProperties": false
+}

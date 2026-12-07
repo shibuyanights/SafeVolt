@@ -27,7 +27,7 @@ Bewusste Verteilung: viel im Core (schnell, deterministisch), wenig im Browser (
 
 1. Alle YAML-Dateien gegen Zod-Schemas.
 2. Referenzen: jede ID existiert; jedes Tiled-`ref`/`slot` hat Content; jeder Slot einer Mission existiert in der Karte.
-3. Jedes Lernziel der MVP-Liste ist mindestens einer Mission und einem Kriterium zugeordnet oder explizit als «nicht belegbar» markiert.
+3. Jedes Lernziel trägt einen Abdeckungsstatus (`assessed`, `partial`, `not_assessable`, CURRICULUM_MAPPING §4): `assessed`/`partial` sind mindestens einer Kompetenz zugeordnet, `partial`/`not_assessable` begründet. Zuordnung zu Missionen und Kriterien prüft der Validator, sobald es Missionen und Evidenzregeln gibt (WP-07, WP-09).
 4. Jede Textreferenz existiert in `texts/de.yaml`; kein «ß».
 5. `--release`: jede von MVP-Missionen referenzierte Fachdatei hat `validation: approved`.
 

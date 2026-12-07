@@ -1,8 +1,8 @@
-import type { Condition, EvaluationScope } from './conditions';
-import type { EffectSpec } from './effects';
-import type { GameEvent } from './events';
-import type { GameState } from './state';
-import type { Content, EventData } from './types';
+import type { Condition, EvaluationScope } from './conditions.ts';
+import type { EffectSpec } from './effects.ts';
+import type { GameEvent } from './events.ts';
+import type { GameState } from './state.ts';
+import type { Content, EventData } from './types.ts';
 
 /**
  * What command handlers and effects may do. There is deliberately no way to write

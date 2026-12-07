@@ -134,7 +134,7 @@ export function Closeup({ store, game, target, root }: Props) {
         }}
       >
         <img
-          src={inspect.image}
+          src={game.imageUrl(inspect.image)}
           alt={view.name}
           draggable={false}
           onLoad={(event) =>
@@ -148,7 +148,7 @@ export function Closeup({ store, game, target, root }: Props) {
           const observed = inspected?.[point.id];
           const overlay = observed === undefined ? undefined : point.states[observed]?.overlay;
           return overlay ? (
-            <img key={point.id} src={overlay} alt="" data-overlay={point.id} />
+            <img key={point.id} src={game.imageUrl(overlay)} alt="" data-overlay={point.id} />
           ) : null;
         })}
         <div

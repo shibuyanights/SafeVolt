@@ -19,6 +19,9 @@ pnpm test         # Vitest
 pnpm build        # statischer Build nach apps/game/dist
 pnpm preview      # Build lokal ausliefern
 pnpm e2e          # Playwright-Smoke (einmalig: pnpm --filter @safevolt/game exec playwright install chromium)
+pnpm content:check     # Content prüfen (--release: alles approved)
+pnpm content:build     # Content-Bundle nach content/dist/
+pnpm content:schemas   # Editor-Schemas nach Schema-Änderungen neu erzeugen
 ```
 
 ## Dokumentation

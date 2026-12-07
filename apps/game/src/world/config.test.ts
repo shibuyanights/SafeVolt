@@ -1,66 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameContent } from '../content';
-import { checkWorld, type World } from './config';
 
+// Map and content rules are checked by `pnpm content:check` (tools/content); here only what
+// the world view relies on beyond them.
 const game = loadGameContent();
-const devContent = game.content;
 
-describe('the shipped maps', () => {
-  it('match content, doors, spawns and object types', () => {
-    expect(checkWorld(game.world, devContent)).toEqual([]);
+describe('the world from the content bundle', () => {
+  it('has a map for every room of the core content', () => {
+    expect(Object.keys(game.world.rooms).sort()).toEqual(
+      game.content.rooms.map((r) => r.id).sort(),
+    );
   });
 
-  it('connect every room with doors in both directions', () => {
-    const world = game.world;
-    for (const [id, { map }] of Object.entries(world.rooms)) {
+  it('connects every room with doors in both directions', () => {
+    for (const [id, { map }] of Object.entries(game.world.rooms)) {
       for (const door of map.doors) {
-        const back = world.rooms[door.to]?.map.doors.some((d) => d.to === id);
+        const back = game.world.rooms[door.to]?.map.doors.some((d) => d.to === id);
         expect(back, `${door.to} has a door back to ${id}`).toBe(true);
       }
     }
   });
-});
 
-describe('checkWorld', () => {
-  const world = game.world;
-  const office = world.rooms['room.office'];
-  if (!office) throw new Error('office missing');
-
-  it('reports rooms without map and maps without room', () => {
-    const problems = checkWorld(world, {
-      ...devContent,
-      rooms: [{ id: 'room.office', start: true }, { id: 'room.x' }],
-    });
-    expect(problems).toContain('room.x: no map');
-    expect(problems).toContain('room.corridor: map for a room not in content');
-  });
-
-  it('reports door targets and spawns that do not exist', () => {
-    const broken: World = {
-      ...world,
-      rooms: {
-        ...world.rooms,
-        'room.office': {
-          ...office,
-          map: {
-            ...office.map,
-            doors: [
-              { x: 0, y: 0, width: 16, height: 16, to: 'room.nowhere', spawn: null, ref: null },
-              { x: 0, y: 0, width: 16, height: 16, to: 'room.storage', spawn: 'side', ref: null },
-            ],
-          },
-        },
-      },
-    };
-    expect(checkWorld(broken, devContent)).toEqual([
-      'room.office: door to unknown room room.nowhere',
-      'room.office: room.storage has no spawn "side"',
-    ]);
-  });
-
-  it('reports unknown object types', () => {
-    expect(checkWorld({ ...world, objectTypes: {} }, devContent)).toContain(
-      'room.office: door.office has unknown object type door',
-    );
+  it('resolves every image of the close-ups to a URL', () => {
+    for (const view of Object.values(game.objects)) {
+      if (!view.inspect) continue;
+      expect(game.imageUrl(view.inspect.image)).not.toBe('');
+      for (const point of view.inspect.points) {
+        for (const state of Object.values(point.states)) {
+          if (state.overlay) expect(game.imageUrl(state.overlay)).not.toBe('');
+        }
+      }
+    }
   });
 });

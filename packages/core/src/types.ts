@@ -1,5 +1,5 @@
-import type { Condition } from './conditions';
-import type { EffectSpec } from './effects';
+import type { Condition } from './conditions.ts';
+import type { EffectSpec } from './effects.ts';
 
 /** A single fact value. Facts, event data and condition operands are built from these. */
 export type Scalar = string | number | boolean | null;

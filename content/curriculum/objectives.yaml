@@ -1,0 +1,88 @@
+# Lernziele (CURRICULUM_MAPPING.md §1), sinngemäss formuliert – keine Lehrmitteltexte.
+# assessment (CURRICULUM_MAPPING.md §4): assessed | partial | not_assessable.
+source: 'Lehrmittel «Arbeitssicherheit und Chemie für Elektroberufe», 2019, S. 0.1 und Kapitel 1'
+validation: draft
+objectives:
+  - id: LZ-01
+    text: 'Sinn und Zweck der Arbeitssicherheit im eigenen Beruf erklären'
+    pages: '1.1–1.2'
+    level: Verstehen
+    assessment: assessed
+  - id: LZ-02
+    text: 'Probleme für den Betrieb bei einem Arbeitsausfall nennen'
+    pages: '1.2'
+    level: Wissen
+    assessment: not_assessable
+    note: 'Im Spiel erlebbar (Ereignis Personalausfall), aber nicht bewertet; Reflexionsfrage für den Unterricht.'
+  - id: LZ-03
+    text: 'Pflichten von Arbeitgeber und Arbeitnehmer nennen'
+    pages: '1.2'
+    level: 'Wissen → Anwenden'
+    assessment: assessed
+  - id: LZ-04
+    text: 'Fachausdrücke und Abkürzungen erklären (Suva, EKAS, Batisec, SiBe, Kopas)'
+    pages: '1.3'
+    level: Wissen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); Begriffe erklären bleibt Sache des Unterrichts.'
+  - id: LZ-05
+    text: 'Sinn und Zweck einer Branchenlösung nennen'
+    pages: '1.4'
+    level: Verstehen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); Sinn und Zweck nennen bleibt Sache des Unterrichts.'
+  - id: LZ-06
+    text: 'Gesetzliche Grundlagen erklären, Abkürzung EKAS auflösen'
+    pages: '1.3'
+    level: Wissen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); Grundlagen erklären bleibt Sache des Unterrichts.'
+  - id: LZ-07
+    text: 'Aufgabenbereich der EKAS erklären'
+    pages: '1.4'
+    level: Wissen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); den Aufgabenbereich erklären bleibt Sache des Unterrichts.'
+  - id: LZ-08
+    text: 'Den Namen Batisec einordnen'
+    pages: '1.3–1.4'
+    level: Wissen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); den Namen einordnen bleibt Sache des Unterrichts.'
+  - id: LZ-09
+    text: 'Sinn und Zweck von Batisec erläutern'
+    pages: '1.4'
+    level: Verstehen
+    assessment: partial
+    note: 'Bewertet wird nur das Weiterleiten an die richtige Stelle (K9); Sinn und Zweck erläutern bleibt Sache des Unterrichts.'
+  - id: LZ-10
+    text: 'Massnahmen zur Verhütung von Arbeits- und Elektrounfällen inkl. PSA erläutern'
+    pages: '1.5–1.6'
+    level: Anwenden
+    assessment: assessed
+  - id: LZ-11
+    text: 'Erklären, was für Arbeiten an unter Spannung stehenden Anlagen gilt'
+    pages: '1.7'
+    level: 'Verstehen → Anwenden'
+    assessment: assessed
+  - id: LZ-12
+    text: 'Jede der 5 + 5 lebenswichtigen Regeln an praktischen Beispielen erklären'
+    pages: '1.8–1.9'
+    level: Anwenden
+    assessment: assessed
+  - id: LZ-13
+    text: 'Die fünf Sicherheitsregeln exakt beschreiben'
+    pages: '1.9'
+    level: 'Wissen → Anwenden'
+    assessment: partial
+    note: 'Das Spiel belegt das korrekte Anwenden (K7), nicht das wörtliche Beschreiben.'
+  - id: LZ-14
+    text: 'Schutzstufen der PSA anhand von Kurzschlussstromstärken nennen'
+    pages: '1.10'
+    level: 'Wissen → Anwenden'
+    assessment: assessed
+  - id: LZ-15
+    text: 'Sicherheitsvorkehrungen und Notfalldispositiv einer Firma erklären'
+    pages: '1.11'
+    level: Verstehen
+    assessment: assessed

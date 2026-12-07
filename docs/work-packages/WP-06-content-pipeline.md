@@ -21,12 +21,20 @@ Content wird in YAML geschrieben, streng geprüft und als versioniertes JSON-Bun
 ## Nicht im Umfang
 Editor-UI, Playthrough-Runner (WP-07), Evidenz-Fixtures (WP-09).
 
+## Abweichungen (Umsetzung 2026-12-07, Vorgabe Auftraggeber)
+- **Schemas nur für Content, der existiert:** `ObjectType`, `Texts`, `Rooms` (neu), `Objective`, `Competency`, `Misconception` sowie `Condition`/`Effect`. Schemas für `Mission`, `Dialogue`, `ItemType`, `Hazard`, `Installation`, `EvidenceRule`, `Npc` und `DynamicEvent` kommen mit ihren Arbeitspaketen (WP-05, -07, -08, -09, -11, -12, -14).
+- Tiled-`slot`s werden gelesen, aber erst mit den Gefahren (WP-11) gegen Content geprüft.
+- `--release` verlangt bis WP-07 `approved` für **jede** Datei mit `validation` (ohne Missionen gäbe es nichts zu prüfen); CI führt `content:check` ohne `--release` aus.
+- Curriculum-Abdeckung ohne Missionsbezug: Status `assessed`/`partial`/`not_assessable` je Lernziel, geprüft gegen die Kompetenzen.
+
 ## Akzeptanzkriterien
-- [ ] Ein Tippfehler in einer ID lässt `content:check` mit verständlicher Meldung scheitern.
-- [ ] Ein Tiled-Objekt mit unbekanntem `ref` wird erkannt.
+- [x] Ein Tippfehler in einer ID lässt `content:check` mit verständlicher Meldung scheitern. *(Code, Datei:Zeile:Spalte, Vorschlag «meinten Sie …?»; Fixture-Fälle)*
+- [x] Ein Tiled-Objekt mit unbekanntem `ref` wird erkannt. *(Fixture `E_UNKNOWN_REF-map-object-type`)*
 - [ ] Editor zeigt Autocomplete und Fehler in YAML-Dateien.
+  *JSON-Schemas und `.vscode/settings.json` liegen bereit, per Test (Ajv) gegen Content und Fixtures geprüft. Sichtprüfung in VS Code durch den Auftraggeber, der das Kriterium selbst abhakt.*
 - [ ] `content:check` läuft in CI.
-- [ ] Lernziele und Kompetenzen liegen als Content vor.
+  *Schritte `content:check` und `content:schemas --check` im Workflow; abhaken nach dem ersten grünen CI-Lauf.*
+- [x] Lernziele und Kompetenzen liegen als Content vor. *(`content/curriculum/`: LZ-01…15 mit Abdeckungsstatus, K1…K11, MC-Tags)*
 
 ## Tests
 Fixture-Verzeichnis mit absichtlich fehlerhaften Dateien, je erwarteter Fehlercode. Roundtrip YAML → JSON → Zod-Parse.

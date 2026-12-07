@@ -1,0 +1,118 @@
+{
+  "compressionlevel": -1,
+  "width": 4,
+  "height": 4,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.11.2",
+  "type": "map",
+  "version": "1.10",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 6,
+  "nextobjectid": 10,
+  "properties": [{ "name": "room", "type": "string", "value": "room.test" }],
+  "layers": [
+    {
+      "id": 1,
+      "name": "ground",
+      "type": "tilelayer",
+      "width": 4,
+      "height": 4,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    },
+    {
+      "id": 2,
+      "name": "walls",
+      "type": "tilelayer",
+      "width": 4,
+      "height": 4,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": 3,
+      "name": "decor",
+      "type": "tilelayer",
+      "width": 4,
+      "height": 4,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": 4,
+      "name": "collision",
+      "type": "tilelayer",
+      "width": 4,
+      "height": 4,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": false,
+      "data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": 5,
+      "name": "entities",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "",
+          "point": true,
+          "x": 24,
+          "y": 30,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [{ "name": "spawn", "type": "string", "value": "default" }]
+        },
+        {
+          "id": 2,
+          "name": "ladder",
+          "type": "",
+          "x": 16,
+          "y": 0,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [{ "name": "ref", "type": "string", "value": "leiter.test" }]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "placeholder",
+      "image": "../sprites/placeholder/tiles.png",
+      "imagewidth": 128,
+      "imageheight": 32,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 16,
+      "columns": 8,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

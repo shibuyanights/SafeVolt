@@ -1,8 +1,8 @@
-import type { Condition, EvaluationScope } from './conditions';
-import { CoreEvent } from './events';
-import type { GameState } from './state';
-import type { Tx } from './tx';
-import { isSeed, isUuid, lookup, type Content } from './types';
+import type { Condition, EvaluationScope } from './conditions.ts';
+import { CoreEvent } from './events.ts';
+import type { GameState } from './state.ts';
+import type { Tx } from './tx.ts';
+import { isSeed, isUuid, lookup, type Content } from './types.ts';
 
 /** A command as it arrives from a view. Validated before anything happens. */
 export type RawCommand = { readonly type: string; readonly [key: string]: unknown };
@@ -24,7 +24,10 @@ export type CommandHandler = (tx: Tx, command: RawCommand) => string | null;
 export type CommandRegistry = Readonly<Record<string, CommandHandler>>;
 
 export class Rejection {
-  constructor(readonly reason: string) {}
+  readonly reason: string;
+  constructor(reason: string) {
+    this.reason = reason;
+  }
 }
 
 export function reject(reason: string): Rejection {

@@ -11,7 +11,7 @@ import { dayPhaseTint, entityAppearance, type Appearance } from '../world/appear
 import type { World } from '../world/config';
 import { pickFocus } from '../world/focus';
 import { cornerAssist, facingFor, FACINGS, velocityFor, type Facing } from '../world/movement';
-import { DEFAULT_SPAWN, TILE_LAYERS, type Door, type RoomMap } from '../world/tiled';
+import { DEFAULT_SPAWN, TILE_LAYERS, type Door, type RoomMap } from '@safevolt/schema/tiled';
 import { cameraBounds } from '../world/viewport';
 import { PLAYER_FRAME } from './BootScene';
 

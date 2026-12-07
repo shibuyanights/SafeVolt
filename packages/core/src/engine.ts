@@ -1,18 +1,18 @@
-import { coreCommands, type CommandRegistry, type RawCommand } from './commands';
+import { coreCommands, type CommandRegistry, type RawCommand } from './commands.ts';
 import {
   coreChecks,
   evaluate,
   type CheckRegistry,
   type Condition,
   type EvaluationScope,
-} from './conditions';
-import { applyEffects, coreEffects, type EffectRegistry, type EffectSpec } from './effects';
-import { applyEvent, CoreEvent, type GameEvent } from './events';
-import { objectCommands } from './objects';
-import { rngValue } from './rng';
-import { logIdOf, type GameState } from './state';
-import type { Tx } from './tx';
-import { lookup, type Content, type EventData } from './types';
+} from './conditions.ts';
+import { applyEffects, coreEffects, type EffectRegistry, type EffectSpec } from './effects.ts';
+import { applyEvent, CoreEvent, type GameEvent } from './events.ts';
+import { objectCommands } from './objects.ts';
+import { rngValue } from './rng.ts';
+import { logIdOf, type GameState } from './state.ts';
+import type { Tx } from './tx.ts';
+import { lookup, type Content, type EventData } from './types.ts';
 
 export interface StepResult {
   readonly state: GameState;
@@ -93,13 +93,15 @@ class Transaction implements Tx {
   #state: GameState;
   readonly #events: GameEvent[] = [];
 
-  constructor(
-    state: GameState,
-    readonly content: Content,
-    private readonly tick: number,
-    private readonly registries: EngineRegistries,
-  ) {
+  readonly content: Content;
+  readonly #tick: number;
+  readonly #registries: EngineRegistries;
+
+  constructor(state: GameState, content: Content, tick: number, registries: EngineRegistries) {
     this.#state = state;
+    this.content = content;
+    this.#tick = tick;
+    this.#registries = registries;
   }
 
   get state(): GameState {
@@ -118,7 +120,7 @@ class Transaction implements Tx {
       id: `${logIdOf(this.#state, attemptId)}:${seq}`,
       attemptId,
       seq,
-      tick: this.tick,
+      tick: this.#tick,
       type,
       data,
     };
@@ -138,11 +140,11 @@ class Transaction implements Tx {
     return evaluate(
       condition,
       { state: this.#state, content: this.content, scope },
-      this.registries.checks,
+      this.#registries.checks,
     );
   }
 
   applyEffects(effects: readonly EffectSpec[]): void {
-    applyEffects(this, effects, this.registries.effects);
+    applyEffects(this, effects, this.#registries.effects);
   }
 }

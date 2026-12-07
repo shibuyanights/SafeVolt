@@ -6,7 +6,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "paths": { "@assets/*": ["../../assets/*"], "@content/*": ["../../content/*"] }
+    "paths": { "@assets/*": ["../../assets/*"] }
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test-helper.ts"]

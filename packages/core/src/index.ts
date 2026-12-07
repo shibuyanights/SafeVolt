@@ -4,16 +4,16 @@
  * Deterministic reducer `(State, Command, Content) -> { State, Event[] }`. State changes only
  * by applying events. Never imports Phaser, React, DOM or Node APIs (enforced by ESLint and tsconfig).
  */
-export * from './commands';
-export * from './conditions';
-export * from './effects';
-export * from './engine';
-export * from './events';
-export * from './objects';
-export * from './rng';
-export * from './snapshot';
-export * from './state';
-export * from './store';
-export * from './template';
-export type { Tx } from './tx';
-export * from './types';
+export * from './commands.ts';
+export * from './conditions.ts';
+export * from './effects.ts';
+export * from './engine.ts';
+export * from './events.ts';
+export * from './objects.ts';
+export * from './rng.ts';
+export * from './snapshot.ts';
+export * from './state.ts';
+export * from './store.ts';
+export * from './template.ts';
+export type { Tx } from './tx.ts';
+export * from './types.ts';
